@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#7c3aed">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Gymnastics strength tracker</title>
+<meta name="description" content="A mobile workout tracker for a 12-week gymnastics strength, power and glute program. Each training day lists its exercises with sets and reps for the current week, inputs to log weight and reps for every set, and what was lifted last time. Exercise names open how-to notes and example video links, and a history tab shows past sessions. Similar to a gym logbook or strength training app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--card:#f8f4fe;--line:#e7dcf7;--ink:#21133a;--soft:#5f5275;--skyd:#6d28d9;--orgt:#be185d;--band:#7c3aed;--sky:#8b5cf6;--org:#db2777;--bandink:#ffffff}
+@media (prefers-color-scheme:dark){:root{--bg:#170d24;--card:#241634;--line:#3a2752;--ink:#f3ecfc;--soft:#b9a9d0;--skyd:#c4b5fd;--orgt:#f9a8d4;--band:#3b1d6e}}
+:root[data-theme=light]{color-scheme:light;--bg:#ffffff;--card:#f8f4fe;--line:#e7dcf7;--ink:#21133a;--soft:#5f5275;--skyd:#6d28d9;--orgt:#be185d;--band:#7c3aed}:root[data-theme=dark]{color-scheme:dark;--bg:#170d24;--card:#241634;--line:#3a2752;--ink:#f3ecfc;--soft:#b9a9d0;--skyd:#c4b5fd;--orgt:#f9a8d4;--band:#3b1d6e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+body.inday header.band{display:none}
+header.band{background:var(--band);color:var(--bandink);padding:18px 0 20px}
+.band .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.band h1{font-size:30px}
+.band .sub{margin:4px 0 0;font-size:15px;opacity:.85}
+.gear{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.25);font-size:20px;display:grid;place-items:center}
+.weeks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:16px}
+.weeks span{height:30px;border-radius:6px;background:rgba(255,255,255,.28);display:grid;place-items:center;font-size:12px;font-weight:600}
+.weeks span.wd{background:rgba(30,8,60,.4);color:#fff}
+.weeks span.now{background:var(--org);color:#fff}
+.weeks span.dl{outline:2px dashed rgba(255,255,255,.7);outline-offset:-3px}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px;font-size:12px;font-weight:600;opacity:.85}
+.phases span{text-align:center}
+</style>
+<header class="band" id="band">
+  <div class="wrap">
+    <div class="top">
+      <div><h1 id="bandTitle">Week –</h1><p class="sub" id="bandSub">Loading the program…</p></div>
+      <button class="gear" id="gear" aria-label="Settings">⚙</button>
+    </div>
+    <div class="weeks" id="weeks" aria-label="12-week progress"></div>
+    <div class="phases"><span>Base</span><span>Build</span><span>Power</span></div>
+  </div>
+</header>
+
+<style>
+.note{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.note.warn{border-color:var(--org)}
+.note input{margin-top:8px}
+.days{display:grid;gap:12px;margin:18px 0}
+.day{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.day.today{border:2px solid var(--org)}
+.day .dw{flex:none;width:54px;height:54px;border-radius:14px;background:var(--sky);color:#fff;display:grid;place-items:center;font:700 17px Outfit,sans-serif}
+.day.today .dw{background:var(--org);color:#fff}
+.day h2{font-size:20px}
+.day p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.day .go{margin-left:auto;font-size:22px;color:var(--soft)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--org);color:#fff;margin-left:6px;vertical-align:2px}
+h2.sec{font-size:22px;margin:24px 0 10px}
+</style>
+<main id="view" class="wrap"><noscript><p class="note warn"><b>This view can't run the tracker.</b> It's showing a preview with scripts turned off, so nothing can load or save. Open the page's web link in Safari instead.</p></noscript></main>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin:0 -16px 12px;padding-inline:16px}
+.bar .row{display:flex;align-items:center;gap:10px}
+.back{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.bar h2{font-size:22px}
+.bar .meta{display:flex;gap:8px;margin-top:10px}
+.bar label{flex:1;font-size:12px;color:var(--soft)}
+.bar input,.bar select{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+.status{margin-left:auto;font-size:13px;color:var(--soft);white-space:nowrap}
+.status.ok{color:var(--skyd)}
+.status.bad{color:var(--orgt)}
+.ex{border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;background:var(--bg)}
+.ex .hd{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.k{font:700 13px Outfit,sans-serif;padding:3px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.rest{margin-left:auto;font-size:13px;color:var(--soft)}
+.ss{font-size:12px;font-weight:600;color:var(--orgt)}
+.part{margin-top:10px}
+.part+.part{border-top:1px dashed var(--line);padding-top:12px}
+.exn{display:block;padding:0;border:0;background:none;text-align:left;font:600 18px Outfit,sans-serif;color:var(--ink)}
+button.exn{text-decoration:underline;text-decoration-color:var(--org);text-decoration-thickness:2px;text-underline-offset:4px}
+.rx{margin:4px 0 0;font-size:16px;font-weight:600;color:var(--skyd)}
+.how{margin:6px 0 0;font-size:14px;color:var(--soft)}
+button.t{border:0;background:none;padding:0;color:inherit;-webkit-text-decoration:underline dotted;text-decoration:underline dotted;text-underline-offset:3px;font:inherit}
+.sets{display:grid;gap:8px;margin-top:10px}
+.set{display:grid;grid-template-columns:48px repeat(var(--n),minmax(0,1fr));gap:8px;align-items:center}
+.set>span{font-size:13px;color:var(--soft)}
+.set label{position:relative;display:block}
+.set input{width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 44px 0 12px;font-size:18px;font-weight:600}
+.set input::placeholder{color:var(--soft);opacity:.55;font-weight:500}
+.set label span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--soft);pointer-events:none}
+.last{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;color:var(--soft)}
+.last b{color:var(--ink);font-weight:600}
+.copy{margin-left:auto;flex:none;height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.done{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:600}
+.done input{width:26px;height:26px;accent-color:var(--org)}
+textarea{width:100%;min-height:88px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px}
+.past details{border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--card)}
+.past summary{padding:12px 14px;cursor:pointer;font-weight:600;list-style-position:inside}
+.past summary small{font-weight:400;color:var(--soft)}
+.past ul{margin:0;padding:0 14px 12px 32px;font-size:14px}
+.past li{margin:2px 0}
+input:disabled,textarea:disabled{opacity:.6}
+</style>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:grid;place-items:center;height:64px;text-decoration:none;color:var(--soft);font-weight:600;font-size:14px}
+nav.tabs a.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--org)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--line);padding:4px;border-radius:12px;margin:16px 0 10px}
+.seg button{height:40px;border:0;border-radius:9px;background:none;font-weight:600}
+.seg button.on{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.search{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;margin-bottom:8px}
+.lib h3{font-size:15px;color:var(--soft);margin:18px 0 6px}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 0}
+.item b{font-family:Outfit,sans-serif;font-size:17px;font-weight:600}
+.item span{display:block;font-size:14px;color:var(--soft)}
+.plan dt{font:600 17px Outfit,sans-serif;margin-top:16px}
+.plan dd{margin:4px 0 0;color:var(--ink)}
+table.tests{width:100%;border-collapse:collapse;font-size:15px}
+.tests th,.tests td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.tests input{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 8px;font-size:16px}
+.tests td.ch{font-weight:700;color:var(--skyd);text-align:center}
+.empty{color:var(--soft);padding:12px 0}
+</style>
+<nav class="tabs" aria-label="Sections">
+  <a href="#train" id="t-train">Train</a>
+  <a href="#history" id="t-history">History</a>
+  <a href="#learn" id="t-learn">Learn</a>
+</nav>
+
+<style>
+.scrim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:rgba(20,6,36,.55);display:none;align-items:flex-end;justify-content:center}
+.scrim.open{display:flex}
+.sheet{width:100%;max-width:640px;max-height:85vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+.sheet .x{float:right;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+.sheet h2{font-size:26px;margin:6px 0 4px}
+.sheet .ty{font-size:13px;font-weight:600;color:var(--orgt)}
+.sheet p{margin:10px 0}
+.watch{display:flex;align-items:center;justify-content:center;height:50px;border-radius:12px;background:var(--org);color:#fff;font-weight:600;text-decoration:none;margin:14px 0}
+.sheet h3{font-size:16px;margin:16px 0 6px}
+.sheet ul{padding-left:18px;margin:0;font-size:15px}
+.sheet input[type=date]{width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px}
+</style>
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+{
+/* ---------- Program data ---------- */
+const LIB=[
+["pogo","Pogo hops","Plyo","Small, quick hops off the balls of the feet with stiff ankles and knees nearly straight. Minimal time on the ground.","pogo hops plyometric"],
+["broad-jump","Broad jump","Plyo","Swing the arms, jump forward as far as possible from two feet, land on two feet and stick it.","broad jump technique landing"],
+["depth-drop","Depth drop","Plyo","Step (don't jump) off a 12–18 in box and land on both feet, absorbing softly into a quarter squat. Freeze.","depth drop landing drill"],
+["depth-jump","Depth jump","Plyo","Step off the box, and the moment the feet touch, jump straight up as high as possible. Spend as little time on the ground as she can.","depth jump technique"],
+["box-jump","Box jump","Plyo","Swing the arms, jump onto the box, land softly, stand tall, step down.","box jump proper form"],
+["sl-box-jump","Single-leg box jump","Plyo","Same as a box jump but taking off and landing on one leg. Use a low box.","single leg box jump"],
+["hurdle-hops","Hurdle hops","Plyo","Two-foot jumps over 4 low hurdles or cones in a row, bouncing straight into the next one.","continuous hurdle hops"],
+["slam","Med ball slam","Plyo","Lift the ball overhead on tiptoes, then slam it into the floor as hard as possible, hinging at the hips.","medicine ball slam form"],
+["plyo-pushup","Explosive / plyo / clap push-up","Plyo","Lower into a push-up, then push hard enough that the hands leave the ground. Start on an incline (hands on a bench), then the floor, then add a clap.","plyometric push up progression"],
+["rot-toss","Med ball rotational toss","Plyo","Stand side-on to a wall, ball at the back hip. Rotate from the hips and throw it into the wall as hard as possible. Catch, reset.","medicine ball rotational scoop toss"],
+["kb-swing","Kettlebell swing","Lower","Hike the bell between the legs, then snap the hips forward so it floats to chest height. Arms are just ropes; the hips do the work.","kettlebell swing form"],
+["back-squat","Back squat","Lower","Bar on the upper back, feet shoulder-width, toes slightly out. Sit down between the heels with the chest tall to at least parallel, then drive up fast.","barbell back squat form"],
+["bss","Bulgarian split squat","Lower","Back foot on a bench, front foot a long stride ahead, DB in each hand. Lower until the back knee nearly touches, push up through the front heel.","bulgarian split squat glute focus"],
+["nordic","Nordic hamstring curl","Lower","Kneel with the heels anchored. Keeping the hips straight, lower the body forward as slowly as possible, catch with the hands, push back up. A band around the chest helps.","nordic hamstring curl assisted"],
+["back-ext","45° back extension (glute bias)","Lower","Hips just above the pad, toes out, upper back rounded. Lower down, then squeeze the glutes to come back up. Don't arch the low back.","glute focused 45 degree back extension"],
+["abduction","Hip abduction machine","Lower","Push the knees out against the pads. Leaning forward shifts the work to the upper glute.","hip abduction machine lean forward glutes"],
+["hip-thrust","Barbell hip thrust","Lower","Upper back on a bench, padded bar over the hips. Drive the hips up until flat from shoulders to knees, chin tucked, shins vertical. Squeeze 1 s.","barbell hip thrust form"],
+["rdl","Romanian deadlift (RDL)","Lower","Soft knees, push the hips back and slide the weight down the thighs until a big hamstring stretch, back flat. Squeeze the glutes to stand.","romanian deadlift form"],
+["lunge","Deficit reverse lunge","Lower","Stand on a 2–3 in plate with DBs. Step back off it and lower until the back knee nearly touches, push through the front heel to return.","deficit reverse lunge glutes"],
+["kickback","Cable kickback","Lower","Ankle strap on a low cable. Hinge forward slightly, kick back and a little out, squeeze, return slowly. Low back stays still.","cable glute kickback form"],
+["pullup","Pull-up","Upper","Hang with straight arms, hands just wider than shoulders. Pull until the chin clears the bar, lower all the way. Band under the feet if needed; belt with a plate to add weight.","pull up form women"],
+["dips","Dips","Upper","On parallel bars, lower until the shoulders are just below the elbows, press back up to straight arms with the shoulders pushed down. Use the assisted machine or a band to start.","parallel bar dips form"],
+["inv-row","Inverted row","Upper","Hang under rings or a bar set in a rack, body straight. Pull the chest up to the hands, lower slowly. Feet on a bench makes it harder.","inverted row form"],
+["landmine","Half-kneeling landmine press","Upper","Kneel on one knee, hold the end of a barbell anchored in a landmine at the shoulder, press it up and forward without twisting.","half kneeling landmine press"],
+["face-pull","Face pull","Upper","Rope at eye level. Pull toward the face, splitting the rope and turning the thumbs back.","face pull form"],
+["push-press","Push press","Upper","Bar on the front of the shoulders. Quick small dip with the knees, then drive with the legs and press the bar overhead in one explosive movement.","push press technique"],
+["straight-arm","Straight-arm cable pulldown","Upper","Face a high cable, arms straight. Pull the bar or rope down in an arc to the thighs using the lats, without bending the elbows.","straight arm cable pulldown"],
+["cable-row","Seated cable row","Upper","Chest tall, pull the handle to the stomach, squeeze the shoulder blades together for 1 s, return slowly.","seated cable row form"],
+["z-press","DB Z-press","Upper","Sit on the floor with legs straight, DBs at the shoulders. Press overhead without leaning back.","dumbbell z press"],
+["curl","DB curl","Upper","Palms up, elbows at the sides. Curl up without swinging, lower slowly.","dumbbell bicep curl form"],
+["skull","DB skull crusher","Upper","Lie on a bench, DBs over the chest. Bend only at the elbows to lower the DBs beside the head, then straighten.","dumbbell skull crusher form"],
+["leg-raise","Hanging leg raise / toes-to-bar","Core","Hang from a bar, shoulders engaged. Lift the knees (easier), straight legs to hip height, or toes all the way to the bar. No swinging.","hanging leg raise to toes to bar progression"],
+["lsit","L-sit","Core","Hands on parallettes or dip bars, push the shoulders down and lift the legs straight out in front. Tuck the knees to make it easier.","l sit progression parallettes"],
+["pike-lift","Pike compression lifts","Core","Sit in a pike, hands on the floor beside the knees. Lift both heels off the floor without leaning back, lower.","seated pike compression leg lifts"],
+["pallof","Pallof press","Core","Stand side-on to a cable at chest height. Press the handle straight out from the chest and hold without letting it twist the body.","pallof press form"],
+["copenhagen","Copenhagen plank","Core","Side plank on the forearm with the top leg on a bench (knee on the bench is easier, ankle is harder) and the bottom leg lifted.","copenhagen plank progression"],
+["bridge-rollup","Bridge roll-up (pelvic curl)","Pilates","Lie on the back, knees bent. Peel the spine off the mat one bone at a time into a bridge, roll back down the same way.","pilates pelvic curl bridge"],
+["sl-bridge","Single-leg bridge","Pilates","Bridge with one leg lifted. Push through the planted heel to lift and lower the hips, keeping them level.","single leg glute bridge pilates"],
+["side-lying","Side-lying leg series","Pilates","Lie on the side in a line. Leg lifts, small circles and front/back kicks with the top leg, hips stacked.","pilates side lying leg series"],
+["clams","Clams","Pilates","Side-lying, knees bent, heels together. Open the top knee like a clam shell without rolling the hips back.","pilates clam exercise"],
+["side-kicks","Side-kneeling kicks","Pilates","Kneel, one hand down, top leg lifted to hip height. Kick it forward and back while the body stays still.","pilates side kneeling kicks"],
+["hundred","The Hundred","Pilates","Head and shoulders up, legs at tabletop or extended. Pump the arms, breathing in for 5 and out for 5, to 100.","pilates the hundred"],
+["sl-stretch","Single-leg stretch","Pilates","Head and shoulders up, pull one knee in while the other leg reaches long. Switch with control.","pilates single leg stretch"],
+["dl-stretch","Double-leg stretch","Pilates","Head and shoulders up, knees in. Reach arms overhead and legs long together, then circle the arms back and hug the knees.","pilates double leg stretch"],
+["criss-cross","Criss-cross","Pilates","Hands behind the head, rotate an elbow toward the opposite knee while the other leg extends. Alternate slowly.","pilates criss cross"],
+["teaser","Teaser","Pilates","From lying, roll up into a V-sit with legs and arms reaching long, balance, roll back down with control.","pilates teaser progression"],
+["swimming","Swimming","Pilates","Face down, lift the arms, chest and legs slightly and flutter opposite arm and leg quickly.","pilates swimming exercise"],
+["swan","Swan","Pilates","Face down, hands under the shoulders. Lengthen and lift the chest into a gentle back extension, then lower.","pilates swan prep"],
+["side-plank","Side plank with leg lift / star","Pilates","Side plank on the forearm or hand. Lift and lower the top leg; for the star, reach the top arm and leg up and hold.","side plank leg lift pilates"],
+["wrist-prep","Wrist prep","Warm-up","On hands and knees: wrist circles, rock forward and back over the palms, then over the backs of the hands, 10 each.","gymnastics wrist warm up"],
+["pull-apart","Band pull-apart","Warm-up","Hold a band at shoulder height with straight arms, pull it apart until it touches the chest.","band pull apart form"],
+["scap-pushup","Scap push-up","Warm-up","In a plank with straight arms, let the shoulder blades sink together, then push them apart.","scapular push up"],
+["dislocates","Band dislocates","Warm-up","Hold a band wide with straight arms, slowly circle it from in front of the hips, over the head, to behind the back and back.","band shoulder dislocates"]
+].map(([id,n,ty,how,q])=>({id,n,ty,how,q}));
+const LIBM=Object.fromEntries(LIB.map(x=>[x.id,x]));
+
+/* term, meaning, pattern linked in text (optional) */
+const TERMS=[
+["Rep","One full movement: down and back up once."],
+["Set","A group of reps done in a row before resting."],
+["4×8","4 sets of 8 reps."],
+["/leg, /side, /arm","Do that many reps on each side. 3×10/leg = 10 on the left and 10 on the right, 3 times."],
+["RPE","Rate of Perceived Exertion: how hard a set felt on a 1–10 scale, counted by reps left in the tank. RPE 7 = 3 reps left, RPE 8 = 2 left, RPE 9 = 1 left, RPE 10 = nothing left.","RPE"],
+["Reps in the tank","How many more good reps she could have done before her form broke down."],
+["Rest","Time between sets. Longer on heavy lifts (2–3 min), shorter on small ones (45–60 s)."],
+["Top set","The heaviest set of the day for that exercise."],
+["Superset","Two exercises done back to back with no rest between them, then rest.","[Ss]uperset"],
+["Drop set","After the last set, drop the weight by about 25% and keep going until close to failure.","drop set"],
+["Partials","Short pulses at the hardest end of the movement after the full reps are done.","partials"],
+["Plyometrics (plyo)","Jumps, hops, bounds and throws done as fast and explosively as possible. They train the body to produce force quickly: the basis of tumbling and vaulting.","plyos?"],
+["Tempo / 3-second lowering","How fast to move. A 3-second lowering means taking 3 seconds on the way down."],
+["Deload","A lighter week (Wk 4 and Wk 8): one less set and about 85–90% of the weight, and half the jumps, so the body recovers and comes back stronger.","[Dd]eload"],
+["Block / phase","A 4-week chunk of the program with one goal: Base (Wk 1–4), Build (Wk 5–8), Power (Wk 9–12)."],
+["Progressive overload","Slowly asking more of the body over time (more weight, reps or hold time). It's what makes her stronger."],
+["5-rep max (5RM)","The heaviest weight she can lift for 5 good reps. Tested in Wk 12.","5-rep max"],
+["Failure","The point where no more good reps are possible. Mostly avoided in this program."],
+["DB / BB / KB","Dumbbell / barbell / kettlebell.","DBs?"],
+["Deficit","Standing on a small raised surface (a 2–3 in plate) so the movement goes deeper.","[Dd]eficit"],
+["Glute bias","Tweaking an exercise so the glutes do more of the work than the hamstrings or quads.","glute-biased"],
+["The shelf","Common term for well-built upper glutes that give a lifted look from the side.","shelf"],
+["Glute med","The smaller glute muscle on the side and top of the hip. Abduction and side-lying work train it."],
+["Relative strength","Strength compared to bodyweight. Gymnastics is all relative strength: pull-ups and dips measure it."],
+["Straight-arm strength","Strength with locked elbows, as in casts, kips, levers and support holds. Trained with straight-arm pulldowns.","[Ss]traight-arm strength"],
+["Compression","Pulling the legs to the chest or into a pike using the hip flexors and abs. Needed for kips, presses and pikes.","[Cc]ompression"],
+["Hollow body","Gymnastics shape: low back pressed into the floor, ribs down, arms and legs reaching long."],
+["Tuck","An easier version with the knees bent toward the chest (e.g. tuck L-sit).","tuck"],
+["Reformer","A Pilates machine with a sliding carriage, springs and straps. Optional here: every Pilates move has a mat version.","Reformer"],
+["Activation / primer","Light work before lifting that wakes up the muscles about to be trained.","primer"],
+["Stick the landing","Land and freeze with soft knees, no extra steps or wobble. Every jump in the program is landed this way.","stick the landing"],
+["Depth drop / depth jump","Step off a box. A drop: land and stick. A jump: land and instantly jump as high as possible, spending as little time on the ground as she can."],
+["Explosive intent","Moving the weight or body as fast as possible on the way up, even when the load is heavy.","explosively"],
+["Anti-rotation","Core work where the job is to stop the body twisting (Pallof press, landmine press). Trains the deep core that keeps the waist tight.","anti-rotation"],
+["Snatched waist","Slang for a small, tight-looking waist, usually next to a fuller glute and back."],
+["Med ball","Medicine ball: a weighted ball for throws and slams (6–14 lb is a good range for her)."]
+].map(([t,m,p])=>({t,m,p}));
+
+/* log types: field labels */
+const LOGT={wr:["lb","reps"],br:["+lb","reps"],r:["reps"],s:["sec"],j:["in"],c:[]};
+
+const DAYS=[
+{id:"mon",dow:1,short:"Mon",name:"Lower Power",sub:"Jumps + squat strength",items:[
+ {k:"Warm-up",rest:"",note:"8 min. Wakes up the glutes and deep core before jumping. Reformer versions: footwork, bridging, side-lying leg press.",parts:[{id:"mon-primer",n:"Pilates glute primer",log:"c",rx:["2 min bike, bridge roll-ups ×10, side-lying leg series ×10/side, clams ×15/side","Same + single-leg bridge ×8/side","Same + single-leg bridge ×10/side"],links:["bridge-rollup","side-lying","clams","sl-bridge"]}]},
+ {k:"P1",rest:"45 s",note:"Small, springy hops with stiff ankles, like jump rope without the rope. Builds the ankle spring used in tumbling.",parts:[{id:"pogo",l:"pogo",n:"Pogo hops",log:"r",rx:["3×15","3×20","3×20, as fast as possible"]}]},
+ {k:"P2",rest:"60–90 s",note:"Max effort every rep, full rest. Land quiet and soft, knees over toes. Log the best distance or height of each set.",parts:[{id:"mon-jumps",l:["broad-jump","depth-drop","depth-jump"],n:["Broad jump","Depth drop + broad jump","Depth jump"],log:"j",rx:["4×3, stick the landing","3×3 drops, then 3×3 broad jumps","5×3 (12–18 in box)"]}]},
+ {k:"A",rest:"2–3 min",note:"Main strength lift: stronger legs = higher jumps. Drive up fast every rep. Wk 12: 5-rep max.",parts:[{id:"back-squat",l:"back-squat",n:"Back squat",log:"wr",rx:["4×6 @ RPE 7","4×5 @ RPE 8","5×3 @ RPE 8"]}]},
+ {k:"B",rest:"90 s",note:"Long stride, slight forward lean, push through the front heel. Single-leg strength for take-offs and landings.",parts:[{id:"bss",l:"bss",n:"Bulgarian split squat",log:"wr",rx:["3×8/leg","3×8/leg, heavier","3×6/leg, heavier"]}]},
+ {k:"C",ss:1,rest:"90 s",note:"Superset. Nordics protect the hamstrings for sprinting and tumbling; glute-biased back extensions build the shelf.",parts:[{id:"nordic",l:"nordic",n:"Nordic hamstring curl",log:"r",rx:["3×4 (band-assisted)","3×5","3×6"]},{id:"back-ext",l:"back-ext",n:"45° back extension",log:"wr",rx:["3×12","3×12 holding a plate","3×10, heavier"]}]},
+ {k:"D",rest:"60 s",note:"Lean forward over the machine to hit the upper glute.",parts:[{id:"abduction",l:"abduction",n:"Hip abduction machine",log:"wr",rx:["3×15","3×15 + 10 partials","3×12 heavy + 10 partials"]}]},
+ {k:"E",rest:"45 s",note:"Side plank with the top leg on a bench. Inner thighs and obliques: landing control and a tighter waist.",parts:[{id:"copenhagen",l:"copenhagen",n:"Copenhagen plank",log:"s",rx:["3×15s/side (knee version)","3×20s/side","3×30s/side (straight leg)"]}]}
+]},
+{id:"tue",dow:2,short:"Tue",name:"Upper Strength",sub:"Pull-ups, dips, explosive push",items:[
+ {k:"Warm-up",rest:"",note:"Wrist circles, palm and finger-back rocks (10 each), band pull-aparts 2×15, scap push-ups 2×10.",parts:[{id:"tue-warmup",n:"Wrist + shoulder prep",log:"c",rx:["5 min","5 min","5 min"],links:["wrist-prep","pull-apart","scap-pushup"]}]},
+ {k:"P1",rest:"60 s",note:"Reach tall, then slam the ball down as hard as possible with the whole body. Fast force from the core and lats.",parts:[{id:"slam",l:"slam",n:"Med ball slam",log:"wr",rx:["3×6","3×6, heavier ball","4×5, heaviest ball"]}]},
+ {k:"P2",rest:"60–90 s",note:"Push so hard the hands leave the ground. The fast push used in round-offs and springs.",parts:[{id:"plyo-pushup",l:"plyo-pushup",n:["Incline explosive push-up","Plyo push-up","Clap push-up"],log:"r",rx:["3×5","3×5 from the floor","4×4"]}]},
+ {k:"A",rest:"2 min",note:"Full hang to chin over bar. The #1 gymnastics strength lift. Leave +lb blank for bodyweight. Wk 12: max strict reps.",parts:[{id:"pullup",l:"pullup",n:"Pull-up",log:"br",rx:["4×6 (band as needed)","4×5 strict or +5 lb","5×3 weighted"]}]},
+ {k:"B",rest:"2 min",note:"Lower until shoulders are just below elbows, press to locked arms with shoulders pushed down (support position).",parts:[{id:"dips",l:"dips",n:"Dips",log:"br",rx:["3×6 (assisted)","3×8 strict","4×5 weighted"]}]},
+ {k:"C",rest:"90 s",note:"On rings or a bar set in a rack. Body in a straight line, pull chest to hands.",parts:[{id:"inv-row",l:"inv-row",n:"Inverted row",log:"r",rx:["3×10","3×10, feet elevated","3×8, feet elevated + 1 s pause"]}]},
+ {k:"D",rest:"60–90 s",note:"One knee down, press the bar up and forward. Overhead strength plus anti-rotation core work for the waist.",parts:[{id:"landmine",l:"landmine",n:"Half-kneeling landmine press",log:"wr",rx:["3×8/arm","3×8/arm, heavier","3×6/arm, heavier"]}]},
+ {k:"E",ss:1,rest:"60 s",note:"Superset. Leg raises build compression for kips and pikes; face pulls keep the shoulders healthy.",parts:[{id:"leg-raise",l:"leg-raise",n:["Hanging knee raise","Straight-leg raise","Toes-to-bar"],log:"r",rx:["3×10","3×8","3×6"]},{id:"face-pull",l:"face-pull",n:"Face pull",log:"wr",rx:["3×15","3×15","3×15"]}]},
+ {k:"Pilates",rest:"",note:"6 min, 2 rounds as one flowing circuit. Reformer versions: hundred, coordination, short box round back.",parts:[{id:"tue-pilates",n:"Pilates core circuit",log:"c",rx:["The Hundred, single-leg stretch ×10/side, criss-cross ×10/side","Same + double-leg stretch ×10","Same + teaser ×5"],links:["hundred","sl-stretch","criss-cross","dl-stretch","teaser"]}]}
+]},
+{id:"thu",dow:4,short:"Thu",name:"Hips & Shelf",sub:"Hip power + glutes",items:[
+ {k:"Warm-up",rest:"",note:"8 min. Reformer versions: side-lying leg press, standing side splits, bridging.",parts:[{id:"thu-primer",n:"Pilates glute primer",log:"c",rx:["2 min bike, clams ×15/side, side-lying leg series ×10/side, swimming 30 s","Same + single-leg bridge ×8/side","Same + side-kneeling kicks ×10/side"],links:["clams","side-lying","swimming","sl-bridge","side-kicks"]}]},
+ {k:"P1",rest:"60–90 s",note:"Max effort, full rest, quiet landings. Log the box or hurdle height.",parts:[{id:"thu-jumps",l:["box-jump","sl-box-jump","hurdle-hops"],n:["Box jump","Single-leg box jump","Hurdle hops"],log:"j",rx:["4×3 (step down)","3×3/leg","4×4, continuous"]}]},
+ {k:"P2",rest:"60 s",note:"Snap the hips so the bell floats to chest height. Explosive hip extension, like a back handspring take-off.",parts:[{id:"kb-swing",l:"kb-swing",n:"Kettlebell swing",log:"wr",rx:["3×12","4×10, heavier","4×8, heavy"]}]},
+ {k:"A",rest:"2 min",note:"The shelf lift, and hip power for tumbling. Chin tucked, shins vertical, 1 s squeeze at the top. Wk 12: 5-rep max.",parts:[{id:"hip-thrust",l:"hip-thrust",n:"Barbell hip thrust",log:"wr",rx:["4×8 @ RPE 7","4×6 @ RPE 8","5×5 @ RPE 8–9"]}]},
+ {k:"B",rest:"90 s",note:"Hips back, soft knees, flat back. Feel the stretch in hamstrings and glutes.",parts:[{id:"rdl",l:"rdl",n:"Romanian deadlift",log:"wr",rx:["3×8 (DB)","3×6 (barbell)","4×5 (barbell)"]}]},
+ {k:"C",rest:"90 s",note:"Stand on a 2–3 in plate and step back off it. The deficit gives more range = more glute.",parts:[{id:"lunge",l:"lunge",n:"Deficit reverse lunge",log:"wr",rx:["3×8/leg","3×8/leg, heavier","3×6/leg, heavier"]}]},
+ {k:"D",ss:1,rest:"45 s",note:"Superset. Finishes off the upper glute.",parts:[{id:"kickback",l:"kickback",n:"Cable kickback",log:"wr",rx:["3×12/leg","3×12/leg","3×12/leg, 1 s pause"]},{id:"thu-abduction",l:"abduction",n:"Abduction burnout",log:"wr",rx:["2×20","2×20 + partials","2×20 + partials"]}]},
+ {k:"E",rest:"45 s",note:"Stand side-on to a cable, press the handle straight out and don't let it pull you round. Deep core that pulls the waist in.",parts:[{id:"pallof",l:"pallof",n:"Pallof press",log:"wr",rx:["3×10/side","3×10/side, 3 s hold","3×8/side, heavier, 5 s hold"]}]}
+]},
+{id:"fri",dow:5,short:"Fri",name:"Overhead & Core",sub:"Push press, straight-arm, compression",items:[
+ {k:"Warm-up",rest:"",note:"Same as Tuesday, plus 2×10 band dislocates.",parts:[{id:"fri-warmup",n:"Wrist + shoulder prep",log:"c",rx:["5 min","5 min","5 min"],links:["wrist-prep","pull-apart","scap-pushup","dislocates"]}]},
+ {k:"P1",rest:"60 s",note:"Side-on to a wall, rotate from the hips and throw the ball into the wall as hard as possible. Power for twists, plus obliques.",parts:[{id:"rot-toss",l:"rot-toss",n:"Med ball rotational toss",log:"wr",rx:["3×5/side","3×5/side, heavier ball","4×5/side"]}]},
+ {k:"A",rest:"2 min",note:"Small dip with the legs, then drive the bar overhead explosively. Links leg power to overhead strength. Wk 12: 5-rep max.",parts:[{id:"push-press",l:"push-press",n:"Push press",log:"wr",rx:["4×5 @ RPE 7","4×4 @ RPE 8","5×3 @ RPE 8"]}]},
+ {k:"B",rest:"60 s",note:"Arms straight, pull the bar from overhead to the thighs with the lats. Straight-arm strength for casts, kips and bars.",parts:[{id:"straight-arm",l:"straight-arm",n:"Straight-arm cable pulldown",log:"wr",rx:["3×12","3×10, heavier","3×10, 2 s squeeze"]}]},
+ {k:"C",rest:"90 s",note:"Chest tall, squeeze shoulder blades together, 1 s pause.",parts:[{id:"cable-row",l:"cable-row",n:"Seated cable row",log:"wr",rx:["3×10","3×10","3×8"]}]},
+ {k:"D",rest:"90 s",note:"Sit on the floor, legs straight, press DBs overhead. No back support, so the core and shoulders do all the work.",parts:[{id:"z-press",l:"z-press",n:"DB Z-press",log:"wr",rx:["3×8","3×8, heavier","3×6, heavier"]}]},
+ {k:"E",ss:1,rest:"60 s",note:"Superset. Compression strength (hip flexors and abs) for pikes, presses and kips.",parts:[{id:"lsit",l:"lsit",n:"L-sit",log:"s",rx:["4×10–15s (tuck OK)","4×15–20s","4×20s+"]},{id:"pike-lift",l:"pike-lift",n:"Pike compression lifts",log:"r",rx:["3×8","3×10","3×12"]}]},
+ {k:"F",ss:1,rest:"60 s",note:"Superset. Elbow strength for bars and tumbling.",parts:[{id:"curl",l:"curl",n:"DB curl",log:"wr",rx:["2×12","2×10","2×10"]},{id:"skull",l:"skull",n:"DB skull crusher",log:"wr",rx:["2×12","2×10","2×10"]}]},
+ {k:"Pilates",rest:"",note:"6 min, 2 rounds. Balances all the front-core work. Reformer versions: long box pulling straps, side splits.",parts:[{id:"fri-pilates",n:"Pilates back & obliques",log:"c",rx:["Swimming 30 s, swan ×6, side plank with leg lift ×6/side","Same, side plank ×8/side","Same + side plank star ×5/side"],links:["swimming","swan","side-plank"]}]}
+]}];
+const DAYM=Object.fromEntries(DAYS.map(d=>[d.id,d]));
+const PARTS={};DAYS.forEach(d=>d.items.forEach(it=>it.parts.forEach(p=>PARTS[p.id]={...p,day:d.id})));
+
+const TESTS=[["squat","Back squat, 5 reps (lb)"],["thrust","Hip thrust, 5 reps (lb)"],["pushpress","Push press, 5 reps (lb)"],["pullups","Strict pull-ups (reps)"],["dips","Strict dips (reps)"],["broad","Broad jump, best (in)"],["lsit","L-sit hold (s)"],["t2b","Toes-to-bar (reps)"]];
+
+const PLAN=[
+["Goals","Get stronger and more explosive for gymnastics, build the shelf (upper glutes) and tighten the waist. Skill work (handstands etc.) she does on her own, outside these sessions."],
+["Each session","Warm-up 5–8 min (Pilates glute primer on lower days, wrist and shoulder prep on upper days), then power and plyos while fresh, then strength, then Pilates core on upper days. 50–60 min."],
+["Wk 1–4: Base","Learn to land and jump well. Moderate weights, 6–10 reps."],
+["Wk 5–8: Build","Higher and more reactive jumps. Heavier, 4–8 reps."],
+["Wk 9–12: Power","Most explosive plyos, heaviest weights, 3–5 reps. Wk 12 is test week (see History)."],
+["Deload: Wk 4 and Wk 8","Same exercises, one less set each (the app drops it for you), about 85–90% of the weights from the week before, and half the jumps."],
+["When to add weight","When every rep of every set goes with about 2 reps still in the tank, add weight next week: +5–10 lb on squat, hip thrust and RDL; +2.5–5 lb on dumbbells and upper body."],
+["Plyo rules","Every jump is max effort with full rest. End the set if landings get loud or knees cave in. Never do plyos to fatigue or as cardio."],
+["RPE","RPE 7 = 3 reps left in the tank, RPE 8 = 2 left, RPE 9 = 1 left. Nothing goes to failure except the glute burnouts."],
+["Why this fits gymnastics","Gymnastics asks for relative strength, straight-arm strength, core compression and fast force from the hips and ankles. So the plan trains pull-ups and dips, straight-arm pulldowns, L-sits and leg raises, jumps, throws and swings, and heavy squats, hip thrusts and push presses."],
+["Building the shelf","Hip thrusts, split squats and deficit lunges build size; abduction, glute-biased back extensions and kickbacks fill in the top. About 20 hard glute sets a week. Enough protein and no big calorie deficit, or the glutes won't grow."],
+["Snatched waist","No exercise burns fat off the waist specifically; that comes down to overall body fat. Training strengthens the deep core that pulls the waist in (Pilates, Pallof press, Copenhagen plank, compression) and builds the glutes and back so the waist looks smaller next to them."],
+["Injuries","None were given. If knees, Achilles or wrists flare up, cut the jumps in half and adjust."],
+["If she has more time","1. 10–15 min of flexibility: pancake, pike, bridge, splits. 2. Lower days: frog pumps 2×25. 3. Upper days: one more set of the A lift and rear-delt flys 2×15. Or a reformer class on Wed or Sat."],
+["If she's short on time","Keep the warm-up, the power block and the A lift. Cut the Pilates block first, then the last accessory."]
+];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const parseD=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||""));
+const fmtD=s=>okDate(s)?parseD(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):"";
+const pick=(v,ph)=>Array.isArray(v)?v[ph]:v;
+const phaseOf=w=>w<=4?0:w<=8?1:2;
+const PHN=["Base","Build","Power"];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const nsets=(rx,w)=>{const m=String(rx).match(/(\d+)\s*×/);if(!m)return 0;let n=+m[1];if(w===4||w===8)n=Math.max(1,n-1);return n};
+
+const TRE=new RegExp(TERMS.map(t=>t.p?"(\\b"+t.p+"\\b)":null).filter(Boolean).join("|"),"g");
+const TIDX=TERMS.map((t,i)=>t.p?i:-1).filter(i=>i>=0);
+function linkify(text){
+  return esc(text).replace(TRE,(m,...g)=>{const gi=g.findIndex((x,j)=>j<TIDX.length&&x!==undefined);return gi<0?m:`<button class="t" data-term="${TIDX[gi]}">${m}</button>`});
+}
+
+/* ---------- state ---------- */
+let db=null, dbState="wait", loaded=false, readOnly=false;
+let sessions=[], startDate="", tests={}, testsLoaded=false, progLoaded=false;
+let route="train", cur=null, dirty=false, busy=false, again=false, saveT=0, learnTab="ex", learnQ="";
+
+function weekFor(date){
+  if(!okDate(startDate)||!okDate(date))return 1;
+  const d=Math.floor((parseD(date)-parseD(startDate))/864e5);
+  return Math.min(12,Math.max(1,Math.floor(d/7)+1));
+}
+const canEdit=()=>!!db&&loaded&&!readOnly;
+
+/* ---------- header ---------- */
+function renderBand(){
+  const t=todayStr(), w=weekFor(t);
+  const before=okDate(startDate)&&parseD(t)<parseD(startDate);
+  const after=okDate(startDate)&&(parseD(t)-parseD(startDate))/864e5>=84;
+  $("#bandTitle").textContent=okDate(startDate)?(before?"Starts "+fmtD(startDate):after?"Program complete":"Week "+w+" of 12"):"12-week program";
+  $("#bandSub").textContent=!okDate(startDate)?"Set her start date to track the weeks":
+    before?"Week 1 · Base":after?"All 12 weeks done":PHN[phaseOf(w)]+" phase"+(w===4||w===8?" · deload week":w===12?" · test week":"");
+  $("#weeks").innerHTML=Array.from({length:12},(_,i)=>{const n=i+1;const c=[okDate(startDate)&&!before&&(n<w||after)?"wd":"",okDate(startDate)&&!before&&!after&&n===w?"now":"",n===4||n===8?"dl":""].join(" ");return `<span class="${c}" title="Week ${n}">${n}</span>`}).join("");
+}
+
+/* ---------- banners ---------- */
+function banner(){
+  if(dbState==="none")return `<p class="note warn">This browser won't let the page save. Open the file in Safari or Chrome itself, not in a file preview, so logs can be kept.</p>`;
+  if(readOnly)return `<p class="note warn">You can view this program but not save logs. Ask the owner to share it with you as a Contributor.</p>`;
+  if(dbState==="slow")return `<p class="note warn">Can't reach saved logs yet. Logging unlocks as soon as they load.</p>`;
+  return "";
+}
+
+/* ---------- Train (home) ---------- */
+function renderHome(){
+  const t=todayStr(), dow=parseD(t).getDay();
+  const todayDay=DAYS.find(d=>d.dow===dow);
+  const startBox=okDate(startDate)?"":`<div class="note"><b>When does week 1 start?</b><br>Set the first Monday of the program so the app shows the right week.<input type="date" id="startInline" style="width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px" ${canEdit()?"":"disabled"}></div>`;
+  const cc=cloudCfg(), lb=cc?lastCloud():lastBackup(), unsaved=sessions.some(x=>(x.updatedAt||0)>lb);
+  const bk=cc?(unsaved?`<div class="note warn"><b>Not backed up yet</b><br>It will back up when you finish a workout, or tap below.<button class="watch" id="bkNow" style="width:100%;border:0;margin-bottom:0">Back up now</button></div>`:(lb?`<p class="how" style="margin-top:12px">Backed up to Google ${esc(fmtT(lb))}</p>`:"")):unsaved&&canEdit()?`<div class="note warn"><b>${lb?"Workouts since your last backup":"No backup yet"}</b><br>Back up so a cleared browser can't lose her logs.<button class="watch" id="bkNow" style="width:100%;border:0;margin-bottom:0">Back up now</button></div>`:"";
+  $("#view").innerHTML=banner()+bk+startBox+`<h2 class="sec">${todayDay?"Today is "+esc(todayDay.short)+": "+esc(todayDay.name):"Rest day today"}</h2>
+  <div class="days">${DAYS.map(d=>{const last=sessions.find(s=>s.day===d.id);return `<a class="day ${todayDay&&todayDay.id===d.id?"today":""}" href="#day-${d.id}" style="text-decoration:none;color:inherit">
+    <span class="dw">${d.short}</span><span><h2>${esc(d.name)}${todayDay&&todayDay.id===d.id?'<span class="tag">Today</span>':""}</h2><p>${esc(d.sub)}</p><p>${last?"Last done "+esc(fmtD(last.date)):"Not logged yet"}</p></span><span class="go" aria-hidden="true">›</span></a>`}).join("")}</div>
+  <p class="how">Wed and weekends: her own gymnastics skill work, walks, or a reformer class.</p>`;
+}
+
+/* ---------- Day ---------- */
+function lastFor(pid){
+  for(const s of sessions){
+    if(s.date>=cur.date)continue;
+    const v=s.log&&s.log[pid];
+    if(Array.isArray(v)&&v.some(r=>Array.isArray(r)&&r.some(x=>String(x??"").trim())))return s;
+    if(s.done&&s.done[pid])return s;
+  }
+  return null;
+}
+function fmtSet(log,r){
+  if(!Array.isArray(r))return "";
+  const [a,b]=r.map(x=>String(x??"").trim());
+  if(log==="wr")return a&&b?a+"×"+b:a?a+" lb":b?b+" reps":"";
+  if(log==="br")return a&&b?"+"+a+"×"+b:b?b+" reps":a?"+"+a:"";
+  if(log==="r")return a;
+  if(log==="s")return a?a+"s":"";
+  if(log==="j")return a?a+" in":"";
+  return "";
+}
+const fmtSets=(log,arr)=>(arr||[]).map(r=>fmtSet(log,r)).filter(Boolean).join(" · ");
+function lastLine(p){
+  const s=lastFor(p.id);
+  if(!s)return `<span>No earlier log yet</span>`;
+  if(p.log==="c")return `<span>Last done <b>${esc(fmtD(s.date))}</b></span>`;
+  return `<span>Last (${esc(fmtD(s.date))}, wk ${esc(s.week)}): <b>${esc(fmtSets(p.log,s.log[p.id]))}</b></span><button class="copy" data-copy="${p.id}" ${canEdit()?"":"disabled"}>Same as last</button>`;
+}
+function partHTML(p,ph,w){
+  const lib=pick(p.l,ph), name=pick(p.n,ph), rx=p.rx[ph];
+  const nm=lib?`<button class="exn" data-ex="${lib}">${esc(name)}</button>`:`<span class="exn">${esc(name)}</span>`;
+  const dis=canEdit()?"":"disabled";
+  if(p.log==="c"){
+    return `<div class="part">${nm}<p class="rx">${linkify(rx)}</p>${p.links?`<div class="chips">${p.links.map(id=>`<button class="chip" data-ex="${id}">${esc(LIBM[id].n)}</button>`).join("")}</div>`:""}
+    <label class="done"><input type="checkbox" id="c-${p.id}" data-p="${p.id}" ${cur.done[p.id]?"checked":""} ${dis}> Done</label><p class="last" id="last-${p.id}">${lastLine(p)}</p></div>`;
+  }
+  const n=nsets(rx,w)||1, f=LOGT[p.log], ls=lastFor(p.id), lv=ls&&ls.log[p.id]||[], cv=cur.log[p.id]||[];
+  const rows=Array.from({length:n},(_,s)=>`<div class="set" style="--n:${f.length}"><span>Set ${s+1}</span>${f.map((lab,fi)=>{const v=(cv[s]||[])[fi]??"", ph2=(lv[s]||lv[lv.length-1]||[])[fi]??"";return `<label><input id="f-${p.id}-${s}-${fi}" data-p="${p.id}" data-s="${s}" data-f="${fi}" inputmode="decimal" autocomplete="off" aria-label="Set ${s+1} ${lab}" value="${esc(v)}" placeholder="${esc(ph2)}" ${dis}><span>${lab}</span></label>`}).join("")}</div>`).join("");
+  return `<div class="part">${nm}<p class="rx">${linkify(rx)}${w===4||w===8?" <small>(deload: 1 set less)</small>":""}</p><div class="sets">${rows}</div><p class="last" id="last-${p.id}">${lastLine(p)}</p></div>`;
+}
+function renderDay(){
+  const D=DAYM[cur.day], w=cur.week, ph=phaseOf(w);
+  const past=sessions.filter(s=>s.day===D.id&&s.date!==cur.date).slice(0,8);
+  $("#view").innerHTML=`<div class="bar"><div class="row"><a class="back" href="#train" aria-label="Back" style="display:grid;place-items:center;text-decoration:none">‹</a><h2>${esc(D.short)} · ${esc(D.name)}</h2><span class="status" id="status"></span></div>
+   <div class="meta"><label>Date<input type="date" id="sdate" value="${esc(cur.date)}"></label><label>Week<select id="sweek">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===w?"selected":""}>Week ${i+1}${i===3||i===7?" (deload)":i===11?" (test)":""}</option>`).join("")}</select></label></div></div>
+   ${banner()}
+   ${w===12?`<p class="note">Test week: work up to a 5-rep max on the A lift and record results under History → Tests.</p>`:""}
+   ${D.items.map(it=>`<section class="ex"><div class="hd"><span class="k">${esc(it.k)}</span>${it.ss?'<span class="ss">Superset</span>':""}${it.rest?`<span class="rest">Rest ${esc(it.rest)}</span>`:""}</div>
+     ${it.parts.map(p=>partHTML(p,ph,w)).join("")}<p class="how">${linkify(it.note)}</p></section>`).join("")}
+   <section class="ex"><label for="snote" class="exn">Notes</label><textarea id="snote" placeholder="How it felt, anything that hurt, PRs…" ${canEdit()?"":"disabled"}>${esc(cur.note||"")}</textarea></section>
+   <button class="watch" id="finish" style="width:100%;border:0" ${canEdit()?"":"disabled"}>${cur.finished?"Finished · back up again":"Finish workout & back up"}</button>
+   <p class="how" id="finMsg" role="status">${cur.finished?"This workout is finished.":(cloudCfg()?"Saves today's session and backs up all her logs to Google.":"Saves today's session and downloads a backup file of all her logs.")}</p>
+   <h2 class="sec">Past ${esc(D.short)} sessions</h2><div class="past">${past.length?past.map(sessHTML).join(""):'<p class="empty">Nothing logged yet.</p>'}</div>`;
+  setStatus(dirty?"Saving…":sessions.some(s=>s.id===curId())?"Saved":"");
+}
+const curId=()=>cur.day+"-"+cur.date;
+function sessHTML(s){
+  const D=DAYM[s.day];if(!D)return "";
+  const lines=[];
+  D.items.forEach(it=>it.parts.forEach(p=>{
+    if(p.log==="c"){if(s.done&&s.done[p.id])lines.push(`<li>${esc(pick(p.n,phaseOf(s.week)))}: done</li>`);return}
+    const t=fmtSets(p.log,s.log&&s.log[p.id]);if(t)lines.push(`<li>${esc(pick(p.n,phaseOf(s.week)))}: <b>${esc(t)}</b></li>`);
+  }));
+  if(s.note)lines.push(`<li><i>${esc(s.note)}</i></li>`);
+  return `<details><summary>${esc(D.short)} · ${esc(D.name)} <small>— ${esc(fmtD(s.date))}, wk ${esc(s.week)}${s.finished?" ✓":""}</small></summary><ul>${lines.join("")||"<li>No sets logged</li>"}</ul></details>`;
+}
+function setStatus(t){const e=$("#status");if(!e)return;e.textContent=t;e.className="status"+(t==="Saved"?" ok":/n't|Not/.test(t)?" bad":"")}
+function openDay(dayId,date){
+  date=okDate(date)?date:todayStr();
+  const id=dayId+"-"+date, ex=sessions.find(s=>s.id===id);
+  cur=ex?{day:dayId,date,week:+ex.week||weekFor(date),log:clone(ex.log||{}),done:clone(ex.done||{}),note:ex.note||"",updatedAt:ex.updatedAt||0,finished:!!ex.finished}
+        :{day:dayId,date,week:weekFor(date),log:{},done:{},note:"",updatedAt:0};
+  dirty=false;renderDay();window.scrollTo(0,0);
+}
+
+/* ---------- saving ---------- */
+function queueSave(){if(!canEdit())return;dirty=true;setStatus("Saving…");clearTimeout(saveT);saveT=setTimeout(flush,700)}
+async function flush(){
+  if(!cur||!dirty)return;
+  if(busy){again=true;return}
+  busy=true;
+  const id=curId(), body={day:cur.day,date:cur.date,week:cur.week,log:clone(cur.log),done:clone(cur.done),note:cur.note||"",finished:!!cur.finished,updatedAt:Date.now()};
+  dirty=false;
+  try{await db.doc("sessions/"+id).set(body);cur.updatedAt=body.updatedAt;setStatus("Saved")}
+  catch(e){
+    if(e&&e.code==="invalid_argument"){readOnly=true;setStatus("Not saved");render()}
+    else if(e&&e.code==="quota_exceeded"){setStatus("Storage full, not saved")}
+    else{dirty=true;setStatus("Couldn't save, retrying");setTimeout(flush,2500+Math.random()*1500)}
+  }
+  busy=false;
+  if(again){again=false;if(dirty)flush()}
+}
+
+/* ---------- History ---------- */
+function renderHistory(){
+  const dis=canEdit()&&testsLoaded?"":"disabled";
+  $("#view").innerHTML=banner()+`<h2 class="sec">Tests</h2><p class="how">Week 1 baseline and week 12 result. The change works itself out.</p>
+  <table class="tests"><thead><tr><th>Test</th><th>Wk 1</th><th>Wk 12</th><th>+/−</th></tr></thead><tbody>${TESTS.map(([k,l])=>{const v=tests[k]||[];return `<tr><td>${esc(l)}</td><td><input id="ts-${k}" data-t="${k}" data-i="0" inputmode="decimal" value="${esc(v[0]??"")}" aria-label="${esc(l)} week 1" ${dis}></td><td><input id="te-${k}" data-t="${k}" data-i="1" inputmode="decimal" value="${esc(v[1]??"")}" aria-label="${esc(l)} week 12" ${dis}></td><td class="ch" id="tc-${k}">${esc(chg(v))}</td></tr>`}).join("")}</tbody></table>
+  <h2 class="sec">All sessions</h2><div class="past">${sessions.length?sessions.map(sessHTML).join(""):'<p class="empty">No workouts logged yet. Open a day under Train to log one.</p>'}</div>`;
+}
+function chg(v){const a=parseFloat(v&&v[0]),b=parseFloat(v&&v[1]);if(isNaN(a)||isNaN(b))return "";const d=Math.round((b-a)*10)/10;return (d>0?"+":"")+d}
+let testT=0,testBusy=false,testAgain=false;
+async function saveTests(){if(testBusy){testAgain=true;return}testBusy=true;try{await db.doc("settings/tests").set({v:clone(tests)})}catch(e){if(e&&e.code==="invalid_argument"){readOnly=true}}testBusy=false;if(testAgain){testAgain=false;saveTests()}}
+
+/* ---------- Learn ---------- */
+function renderLearn(){
+  $("#view").innerHTML=`<div class="seg" role="tablist">${[["ex","Exercises"],["terms","Terms"],["plan","Plan"]].map(([k,l])=>`<button role="tab" data-lt="${k}" class="${learnTab===k?"on":""}" aria-selected="${learnTab===k}">${l}</button>`).join("")}</div>
+  ${learnTab!=="plan"?`<input class="search" id="q" type="search" placeholder="Search" value="${esc(learnQ)}" aria-label="Search">`:""}<div id="lbody" class="lib"></div>`;
+  renderLearnBody();
+}
+function renderLearnBody(){
+  const q=learnQ.toLowerCase().trim(), el=$("#lbody");if(!el)return;
+  if(learnTab==="ex"){
+    const L=LIB.filter(x=>!q||(x.n+" "+x.how+" "+x.ty).toLowerCase().includes(q));
+    const groups=["Plyo","Lower","Upper","Core","Pilates","Warm-up"];
+    el.innerHTML=groups.map(g=>{const xs=L.filter(x=>x.ty===g);return xs.length?`<h3>${g}</h3>`+xs.map(x=>`<button class="item" data-ex="${x.id}"><b>${esc(x.n)}</b><span>${esc(daysOf(x.id).join(", ")||"Reference")}</span></button>`).join(""):""}).join("")||'<p class="empty">No match.</p>';
+  }else if(learnTab==="terms"){
+    const T=TERMS.map((t,i)=>({...t,i})).filter(t=>!q||(t.t+" "+t.m).toLowerCase().includes(q));
+    el.innerHTML=T.map(t=>`<button class="item" data-term="${t.i}"><b>${esc(t.t)}</b><span>${esc(t.m)}</span></button>`).join("")||'<p class="empty">No match.</p>';
+  }else{
+    el.innerHTML=`<dl class="plan">${PLAN.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${linkify(b)}</dd>`).join("")}</dl>`;
+  }
+}
+function daysOf(lib){const out=[];DAYS.forEach(d=>{if(d.items.some(it=>it.parts.some(p=>[].concat(p.l||[]).includes(lib)||(p.links||[]).includes(lib))))out.push(d.short)});return out}
+
+/* ---------- sheets ---------- */
+function openSheet(html){$("#sheet").innerHTML=`<button class="x" id="shx" aria-label="Close">✕</button>`+html;$("#scrim").classList.add("open");$("#shx").focus()}
+function closeSheet(){$("#scrim").classList.remove("open")}
+function openEx(id){
+  const x=LIBM[id];if(!x)return;
+  const pids=Object.values(PARTS).filter(p=>[].concat(p.l||[]).includes(id)).map(p=>p.id);
+  const hist=[];
+  for(const s of sessions){for(const pid of pids){const p=PARTS[pid];const t=fmtSets(p.log,s.log&&s.log[pid]);if(t)hist.push(`<li>${esc(fmtD(s.date))}, wk ${esc(s.week)}: <b>${esc(t)}</b></li>`)}if(hist.length>=6)break}
+  openSheet(`<span class="ty">${esc(x.ty)}${daysOf(id).length?" · "+esc(daysOf(id).join(", ")):""}</span><h2 id="shTitle">${esc(x.n)}</h2><p>${linkify(x.how)}</p>
+  <a class="watch" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener">Watch examples on YouTube</a>
+  ${pids.length?`<h3>Her recent sets</h3>${hist.length?`<ul>${hist.join("")}</ul>`:'<p class="how">None logged yet.</p>'}`:""}`);
+}
+function openTerm(i){const t=TERMS[i];if(!t)return;openSheet(`<span class="ty">Term</span><h2 id="shTitle">${esc(t.t)}</h2><p>${esc(t.m)}</p>`)}
+function openSettings(){
+  openSheet(`<span class="ty">Settings</span><h2 id="shTitle">Program start</h2><p>Week 1 starts on this date. The app uses it to show the week, the phase and deload weeks.</p>
+  <input type="date" id="startSet" value="${esc(startDate)}" ${canEdit()&&progLoaded?"":"disabled"} aria-label="Program start date"><h3>Automatic backup</h3>${cloudCfg()?`<p class="how">On. Each finished workout is copied to Google. Last backup: ${esc(fmtT(lastCloud()))}.</p>
+  <button class="watch" id="bkCloud" style="width:100%;border:0">Back up now</button>
+  <button class="chip" id="bkCloudRestore" style="width:100%;height:44px">Restore from Google</button>`:`<p class="how">Off. Open the app from the personal link you were sent to turn it on.</p>`}
+  <h3>Backup file</h3><p class="how">Logs live only in this browser on this phone. Save a backup every few weeks, and before clearing browser data or switching phones.</p>
+  <button class="watch" id="bkDl" style="width:100%;border:0">Download backup file</button>
+  <button class="chip" id="bkCopy" style="width:100%;height:44px">Copy backup as text</button>
+  <h3>Restore</h3><p class="how">Pick a backup file, or paste backup text and tap Restore. This replaces what's on this phone.</p>
+  <input type="file" id="bkFile" accept=".json,application/json,text/plain" style="width:100%;margin-bottom:8px">
+  <textarea id="bkText" placeholder="Paste backup text here" aria-label="Backup text"></textarea>
+  <button class="chip" id="bkRestore" style="width:100%;height:44px;margin-top:8px">Restore</button>
+  <p class="how" id="bkMsg" role="status"></p>`);
+}
+async function saveStart(v){if(!okDate(v)||!canEdit())return;startDate=v;renderBand();try{await db.doc("settings/program").set({startDate:v})}catch(e){if(e&&e.code==="invalid_argument")readOnly=true}render()}
+
+/* ---------- routing ---------- */
+function render(){
+  renderBand();
+  const h=(location.hash||"#train").slice(1);
+  const m=h.match(/^day-(mon|tue|thu|fri)$/);
+  route=m?"day":["history","learn"].includes(h)?h:"train";
+  document.body.classList.toggle("inday",route==="day");
+  ["train","history","learn"].forEach(k=>$("#t-"+k).classList.toggle("on",route===k||(route==="day"&&k==="train")));
+  if(route==="day"){if(!cur||cur.day!==m[1])openDay(m[1],todayStr());else renderDay()}
+  else{cur=route==="day"?cur:null;if(route==="history")renderHistory();else if(route==="learn")renderLearn();else renderHome()}
+}
+addEventListener("hashchange",()=>{closeSheet();if(dirty)flush();cur=null;render();window.scrollTo(0,0)});
+
+/* ---------- events ---------- */
+$("#view").addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="q"){learnQ=t.value;renderLearnBody();return}
+  if(t.dataset.t){const k=t.dataset.t,i=+t.dataset.i;tests[k]=tests[k]||["",""];tests[k][i]=t.value;$("#tc-"+k).textContent=chg(tests[k]);if(canEdit()&&testsLoaded){clearTimeout(testT);testT=setTimeout(saveTests,800)}return}
+  if(!cur)return;
+  if(t.id==="snote"){cur.note=t.value;queueSave();return}
+  const p=t.dataset.p;if(!p)return;
+  if(t.type==="checkbox"){cur.done[p]=t.checked;queueSave();return}
+  const s=+t.dataset.s,f=+t.dataset.f;
+  const arr=cur.log[p]=cur.log[p]||[];while(arr.length<=s)arr.push([]);arr[s][f]=t.value;queueSave();
+});
+$("#view").addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="sdate"&&cur){if(dirty)flush();openDay(cur.day,t.value)}
+  if(t.id==="sweek"&&cur){cur.week=+t.value;const had=sessions.some(s=>s.id===curId())||Object.keys(cur.log).length||Object.keys(cur.done).length;renderDay();if(had)queueSave()}
+  if(t.id==="startInline")saveStart(t.value);
+});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,a");if(!b)return;
+  if(b.id==="shx"){closeSheet();return}
+  if(b.id==="gear"){openSettings();return}
+  if(b.id==="bkNow"){if(cloudCfg()){b.textContent="Backing up…";cloudBackup().then(()=>renderHome())}else{downloadBackup();renderHome()}return}
+  if(b.id==="finish"&&cur&&canEdit()){(async()=>{clearTimeout(saveT);cur.finished=true;dirty=true;await flush();const m=$("#finMsg");b.textContent="Finished · back up again";
+    if(cloudCfg()){if(m)m.textContent="Saved. Backing up…";const ok=await cloudBackup();if(m)m.textContent=ok?"Saved and backed up. Nice work.":"Saved on this phone. The backup didn't go through (no signal?), so it will try again next time the app opens.";}
+    else{downloadBackup();if(m)m.textContent="Saved and backed up as workout-backup-"+todayStr()+".json. Nice work.";}})();return}
+  if(b.dataset.ex){openEx(b.dataset.ex);return}
+  if(b.dataset.term!==undefined){openTerm(+b.dataset.term);return}
+  if(b.dataset.lt){learnTab=b.dataset.lt;learnQ="";renderLearn();return}
+  if(b.dataset.copy&&cur){
+    const pid=b.dataset.copy,s=lastFor(pid);if(!s)return;
+    const src=s.log[pid]||[],p=PARTS[pid],n=document.querySelectorAll(`[data-p="${pid}"][data-f="0"]`).length;
+    cur.log[pid]=Array.from({length:n},(_,i)=>clone(src[i]||src[src.length-1]||[]));
+    cur.log[pid].forEach((r,si)=>r.forEach((v,fi)=>{const el=$(`#f-${pid}-${si}-${fi}`);if(el)el.value=v??""}));
+    queueSave();
+  }
+});
+$("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")closeSheet()});
+$("#scrim").addEventListener("change",e=>{if(e.target.id==="startSet")saveStart(e.target.value)});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+addEventListener("pagehide",()=>{if(dirty)flush()});
+
+/* ---------- data ---------- */
+function onSessions(){
+  if(route==="day"&&cur){
+    const s=sessions.find(x=>x.id===curId());
+    if(s&&!dirty&&!busy&&(s.updatedAt||0)>(cur.updatedAt||0)){
+      cur.log=clone(s.log||{});cur.done=clone(s.done||{});cur.note=s.note||"";cur.updatedAt=s.updatedAt;
+      if(+s.week!==cur.week){cur.week=+s.week||cur.week;renderDay();return}
+      document.querySelectorAll("#view [data-p]").forEach(el=>{if(el===document.activeElement)return;const p=el.dataset.p;if(el.type==="checkbox")el.checked=!!cur.done[p];else el.value=((cur.log[p]||[])[+el.dataset.s]||[])[+el.dataset.f]??""});
+      const n=$("#snote");if(n&&n!==document.activeElement)n.value=cur.note;
+    }
+    Object.values(PARTS).filter(p=>p.day===cur.day).forEach(p=>{const el=$("#last-"+p.id);if(el)el.innerHTML=lastLine(p)});
+    if(dirty)setStatus("Saving…");else if(s)setStatus("Saved");
+  }else if(route==="history"){if(!document.activeElement||!document.activeElement.dataset.t)renderHistory()}
+  else if(route==="train")renderHome();
+}
+/* ---------- local storage (this phone only) ---------- */
+const LS="gst.v1";
+let store={}, subs=[];
+function lsRead(){try{const v=JSON.parse(localStorage.getItem(LS)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
+function lsWrite(){localStorage.setItem(LS,JSON.stringify(store))}
+function snapDoc(path){const v=store[path];return {id:path.split("/").pop(),exists:v!==undefined,data:()=>v,metadata:{fromCache:false,hasPendingWrites:false}}}
+function snapSessions(){const docs=Object.keys(store).filter(k=>k.startsWith("sessions/")).map(snapDoc).sort((a,b)=>String(b.data().date).localeCompare(String(a.data().date)));return {docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false}}}
+function notify(){subs.forEach(f=>f())}
+function makeLocalDb(){
+  try{localStorage.setItem(LS+".t","1");localStorage.removeItem(LS+".t")}catch(e){return null}
+  store=lsRead();
+  const coll={orderBy(){return coll},limit(){return coll},onSnapshot(next){const f=()=>next(snapSessions());subs.push(f);setTimeout(f,0);return ()=>{}}};
+  return {
+    collection:()=>coll,
+    doc:path=>({
+      set:async body=>{const old=store[path];store[path]=clone(body);try{lsWrite()}catch(e){if(old===undefined)delete store[path];else store[path]=old;throw {code:"quota_exceeded"}}notify()},
+      onSnapshot(next){const f=()=>next(snapDoc(path));subs.push(f);setTimeout(f,0);return ()=>{}}
+    })
+  };
+}
+function backupText(){return JSON.stringify({app:"gymnastics-strength-tracker",v:1,saved:new Date().toISOString(),data:store})}
+function lastBackup(){try{return +localStorage.getItem(LS+".lastBackup")||0}catch(e){return 0}}
+function downloadBackup(){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backupText()],{type:"application/json"}));a.download="workout-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();
+  try{localStorage.setItem(LS+".lastBackup",String(Date.now()))}catch(e){}
+}
+function bkMsg(t){const e=$("#bkMsg");if(e)e.textContent=t}
+function restore(text){
+  let o;try{o=JSON.parse(text)}catch(e){bkMsg("That isn't a backup.");return}
+  const d=o&&o.app==="gymnastics-strength-tracker"&&o.data;
+  if(!d||typeof d!=="object"){bkMsg("That isn't a backup from this app.");return}
+  const next={};for(const k of Object.keys(d))if(/^(sessions\/[a-z]{3}-\d{4}-\d{2}-\d{2}|settings\/(program|tests))$/.test(k)&&d[k]&&typeof d[k]==="object")next[k]=d[k];
+  const prev=store;store=next;try{lsWrite()}catch(e){store=prev;bkMsg("Couldn't restore: storage full.");return}
+  bkMsg("Restored "+Object.keys(next).filter(k=>k.startsWith("sessions/")).length+" sessions.");notify();
+}
+$("#scrim").addEventListener("click",async e=>{
+  const id=e.target.id;
+  if(id==="bkDl"){downloadBackup();bkMsg("Backup downloaded. Keep it in Files or email it to yourself.")}
+  if(id==="bkCopy"){try{await navigator.clipboard.writeText(backupText());bkMsg("Copied. Paste it into Notes or an email to keep it.")}catch(err){const t=$("#bkText");t.value=backupText();t.select();bkMsg("Copy the selected text above and keep it somewhere safe.")}}
+  if(id==="bkCloud"){bkMsg("Backing up…");const ok=await cloudBackup();bkMsg(ok?"Backed up to Google.":"Couldn't reach Google. Check the connection and try again.")}
+  if(id==="bkCloudRestore"){if(e.target.dataset.sure){cloudRestore()}else{e.target.dataset.sure="1";e.target.textContent="Tap again to replace this phone's logs"}}
+  if(id==="bkRestore"){const t=$("#bkText").value.trim();if(t)restore(t);else bkMsg("Paste backup text first, or pick a file.")}
+});
+$("#scrim").addEventListener("change",e=>{if(e.target.id==="bkFile"&&e.target.files[0]){e.target.files[0].text().then(restore)}});
+
+/* ---------- automatic backup to Google Sheet ---------- */
+const CLOUD_K=LS+".cloud";
+(function(){try{const q=new URLSearchParams(location.search),id=q.get("backup"),k=q.get("key");
+  if(id&&k&&/^[A-Za-z0-9_-]{20,120}$/.test(id)&&/^[A-Za-z0-9_-]{8,80}$/.test(k))localStorage.setItem(CLOUD_K,JSON.stringify({id,k}))}catch(e){}})();
+function cloudCfg(){try{const c=JSON.parse(localStorage.getItem(CLOUD_K)||"null");return c&&/^[A-Za-z0-9_-]{20,120}$/.test(c.id)&&typeof c.k==="string"?c:null}catch(e){return null}}
+const cloudUrl=c=>"https://script.google.com/macros/s/"+c.id+"/exec";
+function lastCloud(){try{return +localStorage.getItem(LS+".lastCloud")||0}catch(e){return 0}}
+const latestChange=()=>sessions.reduce((m,s)=>Math.max(m,s.updatedAt||0),0);
+const fmtT=t=>t?new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
+function logRows(){
+  const out=[];
+  sessions.slice().reverse().forEach(s=>{const D=DAYM[s.day];if(!D)return;const dn=D.short+" · "+D.name;
+    D.items.forEach(it=>it.parts.forEach(p=>{const nm=pick(p.n,phaseOf(s.week));
+      if(p.log==="c"){if(s.done&&s.done[p.id])out.push([s.date,dn,s.week,nm,"done"])}
+      else{const t=fmtSets(p.log,s.log&&s.log[p.id]);if(t)out.push([s.date,dn,s.week,nm,t])}}));
+    if(s.note)out.push([s.date,dn,s.week,"Notes",s.note]);});
+  return out;
+}
+let cloudBusy=false;
+async function cloudBackup(){
+  const c=cloudCfg();if(!c||cloudBusy)return false;cloudBusy=true;const t=Date.now();
+  try{
+    const r=await fetch(cloudUrl(c),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({key:c.k,sessions:sessions.length,last:sessions[0]?sessions[0].date:"",data:backupText(),rows:logRows()})});
+    const j=await r.json();if(!j||j.ok!==true)throw new Error("refused");
+    localStorage.setItem(LS+".lastCloud",String(t));return true;
+  }catch(e){return false}finally{cloudBusy=false}
+}
+async function cloudRestore(){
+  const c=cloudCfg();if(!c)return;bkMsg("Getting the latest backup…");
+  try{const r=await fetch(cloudUrl(c)+"?key="+encodeURIComponent(c.k));const j=await r.json();
+    if(j&&j.ok===true&&typeof j.data==="string")restore(j.data);else bkMsg(j&&j.error==="no backups yet"?"No backups in the Sheet yet.":"Couldn't get the backup.");}
+  catch(e){bkMsg("Couldn't reach Google. Check the connection and try again.")}
+}
+
+async function init(){
+  render();
+  db=makeLocalDb();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  if(!db){dbState="none";render();return}
+  dbState="ok";
+  const slow=setTimeout(()=>{if(!loaded){dbState="slow";render()}},10000);
+  db.collection("sessions").orderBy("date","desc").limit(500).onSnapshot(snap=>{
+    sessions=snap.docs.filter(d=>d.exists).map(d=>{const v=d.data()||{};return {id:d.id,day:String(v.day||""),date:String(v.date||""),week:+v.week||1,log:v.log&&typeof v.log==="object"?v.log:{},done:v.done&&typeof v.done==="object"?v.done:{},note:typeof v.note==="string"?v.note:"",finished:!!v.finished,updatedAt:+v.updatedAt||0}}).filter(s=>DAYM[s.day]&&okDate(s.date));
+    const first=!loaded&&!snap.metadata.fromCache;
+    if(first){loaded=true;clearTimeout(slow);if(dbState==="slow")dbState="ok"}
+    if(first&&!dirty){if(route==="day"&&cur)openDay(cur.day,cur.date);else render()}else onSessions();
+  },err=>{clearTimeout(slow);dbState="slow";render()});
+  db.doc("settings/program").onSnapshot(s=>{const v=s.exists?s.data():null;if(!s.metadata.fromCache)progLoaded=true;const sd=v&&okDate(v.startDate)?v.startDate:"";if(sd!==startDate){startDate=sd;if(route==="day")renderBand();else render()}},()=>{});
+  db.doc("settings/tests").onSnapshot(s=>{if(!s.metadata.fromCache)testsLoaded=true;const v=s.exists&&s.data().v;if(v&&typeof v==="object"&&!(document.activeElement&&document.activeElement.dataset.t)){tests={};for(const[k]of TESTS)if(Array.isArray(v[k]))tests[k]=v[k].map(x=>String(x??""));}if(route==="history"&&!(document.activeElement&&document.activeElement.dataset.t))renderHistory()},()=>{});
+}
+init();
+setTimeout(()=>{if(cloudCfg()&&latestChange()>lastCloud())cloudBackup().then(ok=>{if(ok&&route==="train")renderHome()})},1500);
+}
+</script>
+</body>
+</html>
