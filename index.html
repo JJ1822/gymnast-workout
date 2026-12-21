@@ -39,10 +39,10 @@ header.band{background:var(--band);color:var(--bandink);padding:18px 0 20px}
 .band .sub{margin:4px 0 0;font-size:15px;opacity:.85}
 .gear{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.25);font-size:20px;display:grid;place-items:center}
 .weeks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:16px}
-.weeks span{height:30px;border-radius:6px;background:rgba(255,255,255,.28);display:grid;place-items:center;font-size:12px;font-weight:600}
-.weeks span.wd{background:rgba(30,8,60,.4);color:#fff}
-.weeks span.now{background:var(--org);color:#fff}
-.weeks span.dl{outline:2px dashed rgba(255,255,255,.7);outline-offset:-3px}
+.weeks a{text-decoration:none;color:inherit;height:30px;border-radius:6px;background:rgba(255,255,255,.28);display:grid;place-items:center;font-size:12px;font-weight:600}
+.weeks a.wd{background:rgba(30,8,60,.4);color:#fff}
+.weeks a.now{background:var(--org);color:#fff}
+.weeks a.dl{outline:2px dashed rgba(255,255,255,.7);outline-offset:-3px}
 .phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px;font-size:12px;font-weight:600;opacity:.85}
 .phases span{text-align:center}
 </style>
@@ -66,7 +66,7 @@ header.band{background:var(--band);color:var(--bandink);padding:18px 0 20px}
 .day.today{border:2px solid var(--org)}
 .day .dw{flex:none;width:54px;height:54px;border-radius:14px;background:var(--sky);color:#fff;display:grid;place-items:center;font:700 17px Outfit,sans-serif}
 .day.today .dw{background:var(--org);color:#fff}
-.day h2{font-size:20px}
+.day h3{font-size:19px;margin:0}
 .day p{margin:2px 0 0;font-size:14px;color:var(--soft)}
 .day .go{margin-left:auto;font-size:22px;color:var(--soft)}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--org);color:#fff;margin-left:6px;vertical-align:2px}
@@ -163,6 +163,61 @@ table.tests{width:100%;border-collapse:collapse;font-size:15px}
   <div class="sheet" id="sheet"></div>
 </div>
 
+<style>
+.weeks a.sel{box-shadow:0 0 0 3px #fff}
+button.watch{width:100%;border:0;font:inherit;font-weight:600;cursor:pointer}
+button.watch:disabled{opacity:.6}
+.note input[type=date],.note input{display:block;width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;margin-top:8px}
+.note .watch{margin:10px 0 0}
+a.day{text-decoration:none;color:inherit}
+.day.fin .dw{background:var(--card);color:var(--skyd);border:2px solid var(--sky)}
+.hero{display:block;margin:18px 0 6px;padding:18px;border-radius:18px;background:var(--org);color:#fff;text-decoration:none}
+.hero.rest{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.hero h2{font-size:28px;margin:4px 0 2px}.hero p{margin:0;opacity:.9}
+.hero .go{display:inline-block;margin-top:14px;padding:10px 16px;border-radius:99px;background:#fff;color:var(--org);font-weight:700}
+.eye{display:block;font-size:13px;font-weight:600;opacity:.85}
+.card{display:block;position:relative;margin:10px 0;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:inherit;text-decoration:none}
+.card h3{font-size:19px;margin:2px 0 4px}.card ul{margin:6px 0 0;padding-left:18px;font-size:14px}.card li{margin:2px 0}
+.card .go{display:block;margin-top:8px;font-size:14px;font-weight:600;color:var(--skyd)}
+.card.ci{display:flex;align-items:center;gap:10px;border-color:var(--sky)}.card.ci span:not(.go){color:var(--soft);font-size:14px}.card.ci .go{margin:0 0 0 auto;font-size:20px}
+.card.plan{background:var(--bg)}
+.rowhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.rowhead a{color:var(--skyd);font-weight:600;font-size:14px}.rowhead h3{font-size:18px;margin:20px 0 4px}
+.sum{margin:16px 0 0;padding:16px;border-radius:16px;border:2px solid var(--sky);background:var(--card)}
+.sum h2{font-size:22px}.sum ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.prs p{margin:8px 0 0;font-size:15px}.pr{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--org);color:#fff;font-size:12px;font-weight:700;margin-right:4px}
+.set{grid-template-columns:44px repeat(var(--n),minmax(0,1fr)) 48px!important}
+.chk{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:20px;font-weight:700;color:var(--soft)}
+.chk.on{background:var(--sky);border-color:var(--sky);color:#fff}
+.donebtn{margin-top:10px;width:100%;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.donebtn.on{background:var(--sky);border-color:var(--sky);color:#fff}
+.when{margin-top:6px}.when summary{cursor:pointer;font-size:14px;color:var(--soft);padding:6px 0;min-height:32px}
+.wk{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);font-size:20px;margin-left:6px}
+.bar .how{margin:6px 0 0}
+.cfs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cf{font-size:13px;color:var(--soft)}.cf span{position:relative;display:block;margin-top:4px}
+.cf input{width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 30px 0 10px;font-size:17px;font-weight:600}
+.cf input::placeholder{color:var(--soft);opacity:.55}
+.cf em{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px}
+.energy{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.energy button{height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:18px}
+.energy button.on{background:var(--sky);border-color:var(--sky);color:#fff}
+.ex h3{font-size:17px;margin:0 0 6px}.big{font:700 28px Outfit,sans-serif;margin:0}.big small{font:400 14px Inter,sans-serif;color:var(--soft)}
+ul.plain{margin:0;padding-left:18px}
+.chip.danger{border-color:var(--org);color:var(--orgt);font-weight:700}
+.chip.wide{width:100%;height:44px;margin-top:8px}
+.sheet input[type=file]{width:100%;margin:6px 0 8px}
+.timer{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:12;background:var(--ink);color:var(--bg);padding:10px 16px}
+.timer .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.timer b{font:700 26px Outfit,sans-serif;min-width:64px}.timer span{flex:1;font-size:14px}
+.timer button{height:40px;padding:0 12px;border-radius:99px;border:0;background:var(--sky);color:#fff;font-weight:700}
+.timer .tb{position:absolute;left:0;top:0;height:3px;background:var(--org)}
+body.timing{padding-bottom:150px}
+.how a{color:var(--skyd);font-weight:600}
+label.exn+textarea{margin-top:8px}
+.last{display:block}
+.chg{color:var(--skyd);font-weight:600;margin-left:6px}
+.tests th:last-child,.tests td.ch{width:48px}
+</style>
+<div class="timer" id="timer" hidden role="timer"><div class="tb" id="tbar"></div><div class="in"><b id="tleft">0:00</b><span id="tlabel">Rest</span><button id="tplus">+30s</button><button id="tskip">Skip</button></div></div>
 <script>
 {
 /* ---------- Program data ---------- */
@@ -170,7 +225,7 @@ const LIB=[
 ["pogo","Pogo hops","Plyo","Small, quick hops off the balls of the feet with stiff ankles and knees nearly straight. Minimal time on the ground.","pogo hops plyometric"],
 ["broad-jump","Broad jump","Plyo","Swing the arms, jump forward as far as possible from two feet, land on two feet and stick it.","broad jump technique landing"],
 ["depth-drop","Depth drop","Plyo","Step (don't jump) off a 12–18 in box and land on both feet, absorbing softly into a quarter squat. Freeze.","depth drop landing drill"],
-["depth-jump","Depth jump","Plyo","Step off the box, and the moment the feet touch, jump straight up as high as possible. Spend as little time on the ground as she can.","depth jump technique"],
+["depth-jump","Depth jump","Plyo","Step off the box, and the moment the feet touch, jump straight up as high as possible. Spend as little time on the ground as you can.","depth jump technique"],
 ["box-jump","Box jump","Plyo","Swing the arms, jump onto the box, land softly, stand tall, step down.","box jump proper form"],
 ["sl-box-jump","Single-leg box jump","Plyo","Same as a box jump but taking off and landing on one leg. Use a low box.","single leg box jump"],
 ["hurdle-hops","Hurdle hops","Plyo","Two-foot jumps over 4 low hurdles or cones in a row, bouncing straight into the next one.","continuous hurdle hops"],
@@ -230,7 +285,7 @@ const TERMS=[
 ["4×8","4 sets of 8 reps."],
 ["/leg, /side, /arm","Do that many reps on each side. 3×10/leg = 10 on the left and 10 on the right, 3 times."],
 ["RPE","Rate of Perceived Exertion: how hard a set felt on a 1–10 scale, counted by reps left in the tank. RPE 7 = 3 reps left, RPE 8 = 2 left, RPE 9 = 1 left, RPE 10 = nothing left.","RPE"],
-["Reps in the tank","How many more good reps she could have done before her form broke down."],
+["Reps in the tank","How many more good reps you could have done before your form broke down."],
 ["Rest","Time between sets. Longer on heavy lifts (2–3 min), shorter on small ones (45–60 s)."],
 ["Top set","The heaviest set of the day for that exercise."],
 ["Superset","Two exercises done back to back with no rest between them, then rest.","[Ss]uperset"],
@@ -240,8 +295,8 @@ const TERMS=[
 ["Tempo / 3-second lowering","How fast to move. A 3-second lowering means taking 3 seconds on the way down."],
 ["Deload","A lighter week (Wk 4 and Wk 8): one less set and about 85–90% of the weight, and half the jumps, so the body recovers and comes back stronger.","[Dd]eload"],
 ["Block / phase","A 4-week chunk of the program with one goal: Base (Wk 1–4), Build (Wk 5–8), Power (Wk 9–12)."],
-["Progressive overload","Slowly asking more of the body over time (more weight, reps or hold time). It's what makes her stronger."],
-["5-rep max (5RM)","The heaviest weight she can lift for 5 good reps. Tested in Wk 12.","5-rep max"],
+["Progressive overload","Slowly asking more of the body over time (more weight, reps or hold time). It's what makes you stronger."],
+["5-rep max (5RM)","The heaviest weight you can lift for 5 good reps. Tested in Wk 12.","5-rep max"],
 ["Failure","The point where no more good reps are possible. Mostly avoided in this program."],
 ["DB / BB / KB","Dumbbell / barbell / kettlebell.","DBs?"],
 ["Deficit","Standing on a small raised surface (a 2–3 in plate) so the movement goes deeper.","[Dd]eficit"],
@@ -256,11 +311,11 @@ const TERMS=[
 ["Reformer","A Pilates machine with a sliding carriage, springs and straps. Optional here: every Pilates move has a mat version.","Reformer"],
 ["Activation / primer","Light work before lifting that wakes up the muscles about to be trained.","primer"],
 ["Stick the landing","Land and freeze with soft knees, no extra steps or wobble. Every jump in the program is landed this way.","stick the landing"],
-["Depth drop / depth jump","Step off a box. A drop: land and stick. A jump: land and instantly jump as high as possible, spending as little time on the ground as she can."],
+["Depth drop / depth jump","Step off a box. A drop: land and stick. A jump: land and instantly jump as high as possible, spending as little time on the ground as you can."],
 ["Explosive intent","Moving the weight or body as fast as possible on the way up, even when the load is heavy.","explosively"],
 ["Anti-rotation","Core work where the job is to stop the body twisting (Pallof press, landmine press). Trains the deep core that keeps the waist tight.","anti-rotation"],
 ["Snatched waist","Slang for a small, tight-looking waist, usually next to a fuller glute and back."],
-["Med ball","Medicine ball: a weighted ball for throws and slams (6–14 lb is a good range for her)."]
+["Med ball","Medicine ball: a weighted ball for throws and slams (6–14 lb is a good range for you)."]
 ].map(([t,m,p])=>({t,m,p}));
 
 /* log types: field labels */
@@ -315,7 +370,7 @@ const PARTS={};DAYS.forEach(d=>d.items.forEach(it=>it.parts.forEach(p=>PARTS[p.i
 const TESTS=[["squat","Back squat, 5 reps (lb)"],["thrust","Hip thrust, 5 reps (lb)"],["pushpress","Push press, 5 reps (lb)"],["pullups","Strict pull-ups (reps)"],["dips","Strict dips (reps)"],["broad","Broad jump, best (in)"],["lsit","L-sit hold (s)"],["t2b","Toes-to-bar (reps)"]];
 
 const PLAN=[
-["Goals","Get stronger and more explosive for gymnastics, build the shelf (upper glutes) and tighten the waist. Skill work (handstands etc.) she does on her own, outside these sessions."],
+["Goals","Get stronger and more explosive for gymnastics, build the shelf (upper glutes) and tighten the waist. Skill work (handstands etc.) you do on your own, outside these sessions."],
 ["Each session","Warm-up 5–8 min (Pilates glute primer on lower days, wrist and shoulder prep on upper days), then power and plyos while fresh, then strength, then Pilates core on upper days. 50–60 min."],
 ["Wk 1–4: Base","Learn to land and jump well. Moderate weights, 6–10 reps."],
 ["Wk 5–8: Build","Higher and more reactive jumps. Heavier, 4–8 reps."],
@@ -328,178 +383,354 @@ const PLAN=[
 ["Building the shelf","Hip thrusts, split squats and deficit lunges build size; abduction, glute-biased back extensions and kickbacks fill in the top. About 20 hard glute sets a week. Enough protein and no big calorie deficit, or the glutes won't grow."],
 ["Snatched waist","No exercise burns fat off the waist specifically; that comes down to overall body fat. Training strengthens the deep core that pulls the waist in (Pilates, Pallof press, Copenhagen plank, compression) and builds the glutes and back so the waist looks smaller next to them."],
 ["Injuries","None were given. If knees, Achilles or wrists flare up, cut the jumps in half and adjust."],
-["If she has more time","1. 10–15 min of flexibility: pancake, pike, bridge, splits. 2. Lower days: frog pumps 2×25. 3. Upper days: one more set of the A lift and rear-delt flys 2×15. Or a reformer class on Wed or Sat."],
-["If she's short on time","Keep the warm-up, the power block and the A lift. Cut the Pilates block first, then the last accessory."]
+["If you have more time","1. 10–15 min of flexibility: pancake, pike, bridge, splits. 2. Lower days: frog pumps 2×25. 3. Upper days: one more set of the A lift and rear-delt flys 2×15. Or a reformer class on Wed or Sat."],
+["If you're short on time","Keep the warm-up, the power block and the A lift. Cut the Pilates block first, then the last accessory."]
 ];
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n).padStart(2,"0");
-const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const dstr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayStr=()=>dstr(new Date());
 const parseD=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,(m||1)-1,d||1)};
 const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||""));
 const fmtD=s=>okDate(s)?parseD(s).toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):"";
+const fmtShort=s=>okDate(s)?parseD(s).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
+const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return dstr(d)};
 const pick=(v,ph)=>Array.isArray(v)?v[ph]:v;
 const phaseOf=w=>w<=4?0:w<=8?1:2;
 const PHN=["Base","Build","Power"];
 const clone=o=>JSON.parse(JSON.stringify(o));
 const nsets=(rx,w)=>{const m=String(rx).match(/(\d+)\s*×/);if(!m)return 0;let n=+m[1];if(w===4||w===8)n=Math.max(1,n-1);return n};
+const rxFor=(rx,w)=>(w===4||w===8)?String(rx).replace(/(\d+)(\s*×)/,(m,n,x)=>Math.max(1,n-1)+x):rx;
+const num=x=>{const v=parseFloat(String(x??"").replace(",","."));return isNaN(v)?0:v};
 
 const TRE=new RegExp(TERMS.map(t=>t.p?"(\\b"+t.p+"\\b)":null).filter(Boolean).join("|"),"g");
 const TIDX=TERMS.map((t,i)=>t.p?i:-1).filter(i=>i>=0);
 function linkify(text){
   return esc(text).replace(TRE,(m,...g)=>{const gi=g.findIndex((x,j)=>j<TIDX.length&&x!==undefined);return gi<0?m:`<button class="t" data-term="${TIDX[gi]}">${m}</button>`});
 }
+const ITEM_OF={};DAYS.forEach(d=>d.items.forEach(it=>it.parts.forEach(p=>ITEM_OF[p.id]=it)));
 
-/* ---------- state ---------- */
-let db=null, dbState="wait", loaded=false, readOnly=false;
-let sessions=[], startDate="", tests={}, testsLoaded=false, progLoaded=false;
-let route="train", cur=null, dirty=false, busy=false, again=false, saveT=0, learnTab="ex", learnQ="";
+/* ---------- storage (this phone) ---------- */
+const LS="gst.v1";
+let store={}, storageOK=true;
+try{localStorage.setItem(LS+".t","1");localStorage.removeItem(LS+".t");const v=JSON.parse(localStorage.getItem(LS)||"{}");store=v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch(e){storageOK=false}
+let applying=false;
+function dirtyKeys(){try{const d=JSON.parse(lsGet(LS+".dirty")||"{}");return d&&typeof d==="object"?d:{}}catch(e){return {}}}
+function markDirty(keys){const d=dirtyKeys();keys.forEach(k=>d[k]=(d[k]||0)+1);lsSet(LS+".dirty",JSON.stringify(d))}
+function persist(keys,soon){try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){return false}if(keys&&keys.length){markDirty(keys);scheduleSync(soon?1500:10000)}return true}
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+function normSession(id,v){
+  if(!v||typeof v!=="object")return null;
+  const day=String(v.day||""),date=String(v.date||"");
+  if(!DAYM[day]||!okDate(date))return null;
+  return {id,day,date,week:Math.min(12,Math.max(1,Math.round(+v.week)||1)),log:v.log&&typeof v.log==="object"?v.log:{},done:v.done&&typeof v.done==="object"?v.done:{},note:typeof v.note==="string"?v.note:"",finished:!!v.finished,updatedAt:+v.updatedAt||0};
+}
+function allSessions(){return Object.keys(store).filter(k=>k.startsWith("sessions/")).map(k=>normSession(k.slice(9),store[k])).filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date)||b.updatedAt-a.updatedAt)}
+let sessions=allSessions();
+const startDate=()=>{const v=store["settings/program"];return v&&okDate(v.startDate)?v.startDate:""};
+const getTests=()=>{const v=(store["settings/tests"]||{}).v;return v&&typeof v==="object"?v:{}};
+const getCheckin=n=>{const v=store["checkins/w"+n];return v&&typeof v==="object"?v:null};
 
 function weekFor(date){
-  if(!okDate(startDate)||!okDate(date))return 1;
-  const d=Math.floor((parseD(date)-parseD(startDate))/864e5);
+  const sd=startDate();if(!sd||!okDate(date))return 1;
+  const d=Math.floor((parseD(date)-parseD(sd))/864e5);
   return Math.min(12,Math.max(1,Math.floor(d/7)+1));
 }
-const canEdit=()=>!!db&&loaded&&!readOnly;
-
-/* ---------- header ---------- */
-function renderBand(){
-  const t=todayStr(), w=weekFor(t);
-  const before=okDate(startDate)&&parseD(t)<parseD(startDate);
-  const after=okDate(startDate)&&(parseD(t)-parseD(startDate))/864e5>=84;
-  $("#bandTitle").textContent=okDate(startDate)?(before?"Starts "+fmtD(startDate):after?"Program complete":"Week "+w+" of 12"):"12-week program";
-  $("#bandSub").textContent=!okDate(startDate)?"Set her start date to track the weeks":
-    before?"Week 1 · Base":after?"All 12 weeks done":PHN[phaseOf(w)]+" phase"+(w===4||w===8?" · deload week":w===12?" · test week":"");
-  $("#weeks").innerHTML=Array.from({length:12},(_,i)=>{const n=i+1;const c=[okDate(startDate)&&!before&&(n<w||after)?"wd":"",okDate(startDate)&&!before&&!after&&n===w?"now":"",n===4||n===8?"dl":""].join(" ");return `<span class="${c}" title="Week ${n}">${n}</span>`}).join("");
+const curWeek=()=>weekFor(todayStr());
+function dateFor(day,week){
+  const sd=startDate();if(!sd)return todayStr();
+  const base=addDays(sd,(week-1)*7);
+  for(let i=0;i<7;i++){const d=addDays(base,i);if(parseD(d).getDay()===DAYM[day].dow)return d}
+  return base;
 }
+const sessionFor=(day,week)=>sessions.find(s=>s.day===day&&s.week===week&&s.finished)||sessions.find(s=>s.day===day&&s.week===week);
 
-/* ---------- banners ---------- */
-function banner(){
-  if(dbState==="none")return `<p class="note warn">This browser won't let the page save. Open the file in Safari or Chrome itself, not in a file preview, so logs can be kept.</p>`;
-  if(readOnly)return `<p class="note warn">You can view this program but not save logs. Ask the owner to share it with you as a Contributor.</p>`;
-  if(dbState==="slow")return `<p class="note warn">Can't reach saved logs yet. Logging unlocks as soon as they load.</p>`;
-  return "";
-}
-
-/* ---------- Train (home) ---------- */
-function renderHome(){
-  const t=todayStr(), dow=parseD(t).getDay();
-  const todayDay=DAYS.find(d=>d.dow===dow);
-  const startBox=okDate(startDate)?"":`<div class="note"><b>When does week 1 start?</b><br>Set the first Monday of the program so the app shows the right week.<input type="date" id="startInline" style="width:100%;height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px" ${canEdit()?"":"disabled"}></div>`;
-  const cc=cloudCfg(), lb=cc?lastCloud():lastBackup(), unsaved=sessions.some(x=>(x.updatedAt||0)>lb);
-  const bk=cc?(unsaved?`<div class="note warn"><b>Not backed up yet</b><br>It will back up when you finish a workout, or tap below.<button class="watch" id="bkNow" style="width:100%;border:0;margin-bottom:0">Back up now</button></div>`:(lb?`<p class="how" style="margin-top:12px">Backed up to Google ${esc(fmtT(lb))}</p>`:"")):unsaved&&canEdit()?`<div class="note warn"><b>${lb?"Workouts since your last backup":"No backup yet"}</b><br>Back up so a cleared browser can't lose her logs.<button class="watch" id="bkNow" style="width:100%;border:0;margin-bottom:0">Back up now</button></div>`:"";
-  $("#view").innerHTML=banner()+bk+startBox+`<h2 class="sec">${todayDay?"Today is "+esc(todayDay.short)+": "+esc(todayDay.name):"Rest day today"}</h2>
-  <div class="days">${DAYS.map(d=>{const last=sessions.find(s=>s.day===d.id);return `<a class="day ${todayDay&&todayDay.id===d.id?"today":""}" href="#day-${d.id}" style="text-decoration:none;color:inherit">
-    <span class="dw">${d.short}</span><span><h2>${esc(d.name)}${todayDay&&todayDay.id===d.id?'<span class="tag">Today</span>':""}</h2><p>${esc(d.sub)}</p><p>${last?"Last done "+esc(fmtD(last.date)):"Not logged yet"}</p></span><span class="go" aria-hidden="true">›</span></a>`}).join("")}</div>
-  <p class="how">Wed and weekends: her own gymnastics skill work, walks, or a reformer class.</p>`;
-}
-
-/* ---------- Day ---------- */
-function lastFor(pid){
-  for(const s of sessions){
-    if(s.date>=cur.date)continue;
-    const v=s.log&&s.log[pid];
-    if(Array.isArray(v)&&v.some(r=>Array.isArray(r)&&r.some(x=>String(x??"").trim())))return s;
-    if(s.done&&s.done[pid])return s;
-  }
-  return null;
-}
+/* ---------- formatting sets ---------- */
 function fmtSet(log,r){
   if(!Array.isArray(r))return "";
   const [a,b]=r.map(x=>String(x??"").trim());
   if(log==="wr")return a&&b?a+"×"+b:a?a+" lb":b?b+" reps":"";
   if(log==="br")return a&&b?"+"+a+"×"+b:b?b+" reps":a?"+"+a:"";
-  if(log==="r")return a;
+  if(log==="r")return a?a+" reps":"";
   if(log==="s")return a?a+"s":"";
   if(log==="j")return a?a+" in":"";
   return "";
 }
 const fmtSets=(log,arr)=>(arr||[]).map(r=>fmtSet(log,r)).filter(Boolean).join(" · ");
-function lastLine(p){
-  const s=lastFor(p.id);
-  if(!s)return `<span>No earlier log yet</span>`;
-  if(p.log==="c")return `<span>Last done <b>${esc(fmtD(s.date))}</b></span>`;
-  return `<span>Last (${esc(fmtD(s.date))}, wk ${esc(s.week)}): <b>${esc(fmtSets(p.log,s.log[p.id]))}</b></span><button class="copy" data-copy="${p.id}" ${canEdit()?"":"disabled"}>Same as last</button>`;
+const rowHas=r=>Array.isArray(r)&&r.some(x=>String(x??"").trim());
+const partHas=(s,p)=>p.log==="c"?!!(s.done&&s.done[p.id]):Array.isArray(s.log&&s.log[p.id])&&s.log[p.id].some(rowHas);
+function metric(log,r){
+  if(!rowHas(r))return 0;
+  if(log==="wr")return num(r[1])>0?num(r[0]):0;
+  if(log==="br")return num(r[0])*1000+num(r[1]);
+  return num(r[0]);
+}
+const bestRow=(log,arr)=>(arr||[]).reduce((b,r)=>metric(log,r)>metric(log,b||[])?r:b,null);
+const bestTxt=(p,arr)=>{const r=bestRow(p.log,arr);return r?fmtSet(p.log,r):""};
+function lastFor(pid,before){
+  for(const s of sessions){if(s.date>=before)continue;if(partHas(s,PARTS[pid]))return s}
+  return null;
+}
+function sessLines(s,max){
+  const out=[],D=DAYM[s.day];
+  D.items.forEach(it=>it.parts.forEach(p=>{if(p.log==="c")return;const t=bestTxt(p,s.log[p.id]);if(t)out.push([pick(p.n,phaseOf(s.week)),t])}));
+  return max?out.slice(0,max):out;
+}
+function progressOf(s){
+  const D=DAYM[s.day];let done=0;
+  D.items.forEach(it=>{if(it.parts.every(p=>partHas(s,p)))done++});
+  return [done,D.items.length];
+}
+
+/* ---------- header ---------- */
+let viewWeek=0;
+function renderBand(){
+  const t=todayStr(), sd=startDate(), w=curWeek();
+  const before=sd&&parseD(t)<parseD(sd), after=sd&&(parseD(t)-parseD(sd))/864e5>=84;
+  $("#bandTitle").textContent=sd?(before?"Starts "+fmtD(sd):after?"Program complete":"Week "+w+" of 12"):"12-week program";
+  $("#bandSub").textContent=!sd?"Set your start date to track the weeks":before?"Week 1 · Base":after?"All 12 weeks done":PHN[phaseOf(w)]+" phase"+(w===4||w===8?" · deload week":w===12?" · test week":"");
+  $("#weeks").innerHTML=Array.from({length:12},(_,i)=>{const n=i+1;
+    const c=[sd&&!before&&(n<w||after)?"wd":"",sd&&!before&&!after&&n===w?"now":"",n===4||n===8?"dl":"",viewWeek===n?"sel":""].join(" ");
+    return `<a class="${c}" href="#week-${n}" aria-label="Week ${n}${n===4||n===8?", deload":""}">${n}</a>`}).join("");
+}
+
+/* ---------- notes ---------- */
+function storageNote(){return storageOK?"":`<p class="note warn">This browser won't let the page save. Open the app's web link in Safari, not a file preview, so logs can be kept.</p>`}
+function backupNote(){
+  if(cloudCfg())return `<p class="how sync" id="syncNote">${esc(syncText())}</p>`;
+  if(!sessions.length)return "";
+  const lb=lastBackup(), pending=latestChange()>lb;
+  return pending?`<div class="note warn"><b>${lb?"Workouts since the last backup":"No backup yet"}</b><br>Back up so a cleared browser can't lose your logs.<button class="watch" id="bkNow">Back up now</button></div>`:"";
+}
+
+/* ---------- Home ---------- */
+let flash=null;
+function flashHTML(f){
+  return `<section class="sum" role="status"><h2>${esc(f.title)}</h2>${f.sub?`<p class="how">${esc(f.sub)}</p>`:""}
+  ${f.prs&&f.prs.length?`<div class="prs">${f.prs.map(x=>`<p><span class="pr">New best</span> ${esc(x)}</p>`).join("")}</div>`:""}
+  ${f.lines&&f.lines.length?`<ul>${f.lines.map(([a,b])=>`<li>${esc(a)} <b>${esc(b)}</b></li>`).join("")}</ul>`:""}
+  ${f.foot?`<p class="how">${esc(f.foot)}</p>`:""}</section>`;
+}
+const ciOpen=n=>{const sd=startDate();return !!sd&&Math.floor((parseD(todayStr())-parseD(sd))/864e5)>=(n-1)*7+4};
+function dueCheckin(){for(let n=12;n>=2;n-=2)if(ciOpen(n))return getCheckin(n)?0:n;return 0}
+function renderHome(){
+  const t=todayStr(), sd=startDate(), w=curWeek(), dow=parseD(t).getDay();
+  const td=DAYS.find(d=>d.dow===dow);
+  let h="";
+  if(flash){h+=flashHTML(flash);flash=null}
+  h+=storageNote();
+  if(!sd)h+=`<div class="note"><b>When does week 1 start?</b><br>Pick the first day of the program so the app knows which week it is.<input type="date" id="startInline" aria-label="Program start date"></div>`;
+  if(td){
+    const s=store["sessions/"+td.id+"-"+t]?normSession(td.id+"-"+t,store["sessions/"+td.id+"-"+t]):null;
+    const [dn,tot]=s?progressOf(s):[0,td.items.length];
+    h+=`<a class="hero" href="#day-${td.id}"><span class="eye">Today · Week ${w}</span><h2>${esc(td.name)}</h2><p>${esc(td.sub)}</p>
+      <span class="go">${s&&s.finished?"Done ✓ · view":s?"Continue · "+dn+"/"+tot+" done":"Start workout"}</span></a>`;
+  }else{
+    const next=DAYS.map(d=>({d,ahead:(d.dow-dow+7)%7})).filter(x=>x.ahead>0).sort((a,b)=>a.ahead-b.ahead)[0];
+    h+=`<div class="hero rest"><span class="eye">Rest day</span><h2>Recover and do skill work</h2><p>Next up: ${esc(next.d.short)} · ${esc(next.d.name)}</p></div>`;
+  }
+  if(sd){
+    const missed=DAYS.filter(d=>d.dow<dow&&!sessionFor(d.id,w)&&parseD(dateFor(d.id,w))<parseD(t)&&parseD(dateFor(d.id,w))>=parseD(sd));
+    if(missed.length&&!(td&&store["sessions/"+td.id+"-"+t]&&!store["sessions/"+td.id+"-"+t].finished))h+=`<p class="how">Missed ${missed.map(d=>`<a href="#day-${d.id}">${esc(d.short)}</a>`).join(", ")} this week? Tap to do it today.</p>`;
+  }
+  const ci=dueCheckin();
+  if(ci)h+=`<a class="card ci" href="#checkin-${ci}"><b>Week ${ci} check-in</b><span>2 minutes: see your progress and note how it's going</span><span class="go">›</span></a>`;
+  h+=backupNote();
+  h+=`<div class="rowhead"><h2 class="sec">This week</h2><a href="#week-${w}">Full week ›</a></div><div class="days">${DAYS.map(d=>{
+    const s=sessionFor(d.id,w), isT=td&&td.id===d.id;
+    const st=s?(s.finished?"Done "+fmtShort(s.date)+" ✓":"In progress"):"Not done yet";
+    return `<a class="day ${isT?"today":""} ${s&&s.finished?"fin":""}" href="#day-${s&&!isT?s.id:d.id}"><span class="dw">${d.short}</span><span><h3>${esc(d.name)}</h3><p>${esc(st)}</p></span><span class="go" aria-hidden="true">›</span></a>`}).join("")}</div>
+  <p class="how">Wed and weekends: your own gymnastics skill work, walks, or a reformer class.</p>`;
+  $("#view").innerHTML=h;
+}
+
+/* ---------- Week ---------- */
+function renderWeek(n){
+  viewWeek=n;renderBand();
+  const sd=startDate(), ph=phaseOf(n);
+  let h=`<div class="bar"><div class="row"><button class="back" data-back aria-label="Back">‹</button><h2>Week ${n}</h2>
+    <span class="status">${n>1?`<a class="wk" href="#week-${n-1}" aria-label="Previous week">‹</a>`:""}${n<12?`<a class="wk" href="#week-${n+1}" aria-label="Next week">›</a>`:""}</span></div>
+    <p class="how">${PHN[ph]} phase${n===4||n===8?" · deload: one set less on everything, half the jumps":n===12?" · test week":""}${sd?" · "+esc(fmtShort(addDays(sd,(n-1)*7)))+"–"+esc(fmtShort(addDays(sd,(n-1)*7+6))):""}</p></div>`;
+  if(!sd)h+=`<p class="note">Set your start date in Settings (⚙) so each week gets its dates.</p>`;
+  h+=DAYS.map(D=>{
+    const s=sessionFor(D.id,n), date=dateFor(D.id,n);
+    if(s){
+      const [dn,tot]=progressOf(s), ls=sessLines(s,5);
+      return `<a class="card wkday" href="#day-${s.id}"><span class="eye">${esc(D.short)} · ${esc(fmtShort(s.date))} · ${s.finished?"Done ✓":"In progress "+dn+"/"+tot}</span><h3>${esc(D.name)}</h3>
+        ${ls.length?`<ul>${ls.map(([a,b])=>`<li>${esc(a)} <b>${esc(b)}</b></li>`).join("")}</ul>`:""}<span class="go">View or edit ›</span></a>`;
+    }
+    return `<a class="card wkday plan" href="#day-${D.id}-${date}"><span class="eye">${esc(D.short)}${sd?" · "+esc(fmtShort(date)):""} · Planned</span><h3>${esc(D.name)}</h3>
+      <ul>${D.items.map(it=>`<li>${esc(it.parts.map(p=>pick(p.n,ph)).join(" + "))} <b>${esc(it.parts.map(p=>rxFor(p.rx[ph],n)).join(" / "))}</b></li>`).join("")}</ul><span class="go">Open ›</span></a>`;
+  }).join("");
+  if(n%2===0)h+=`<a class="card ci" href="#checkin-${n}"><b>Week ${n} check-in</b><span>${getCheckin(n)?"Done "+esc(fmtShort(getCheckin(n).date))+" ✓":"Not done yet"}</span><span class="go">›</span></a>`;
+  $("#view").innerHTML=h;
+}
+
+/* ---------- Day ---------- */
+let cur=null, saveT=0, dirty=false;
+const curId=()=>cur.day+"-"+cur.date;
+function openDay(day,date){
+  date=okDate(date)?date:todayStr();
+  const id=day+"-"+date, ex=normSession(id,store["sessions/"+id]);
+  cur=ex?{day,date,week:ex.week,log:clone(ex.log),done:clone(ex.done),note:ex.note,finished:ex.finished,exists:true,ts:ex.updatedAt}
+        :{day,date,week:weekFor(date),log:{},done:{},note:"",finished:false,exists:false,ts:0};
+  dirty=false;renderDay();
+}
+function setHTML(p,s,w,lv,cv){
+  const f=LOGT[p.log], row=cv[s]||[];
+  return `<div class="set" style="--n:${f.length}" id="row-${p.id}-${s}"><span>Set ${s+1}</span>${f.map((lab,fi)=>{
+    const v=row[fi]??"", ph2=(lv[s]||lv[lv.length-1]||[])[fi]??"";
+    return `<label><input id="f-${p.id}-${s}-${fi}" data-p="${p.id}" data-s="${s}" data-f="${fi}" inputmode="decimal" autocomplete="off" enterkeyhint="next" aria-label="Set ${s+1} ${lab}" value="${esc(v)}" placeholder="${esc(ph2)}" ${storageOK?"":"disabled"}><span>${lab}</span></label>`}).join("")}
+    <button class="chk ${rowHas(row)?"on":""}" data-chk="${p.id}" data-s="${s}" aria-label="Log set ${s+1}${(lv[s]||lv[lv.length-1])?" same as last time":""}">✓</button></div>`;
 }
 function partHTML(p,ph,w){
   const lib=pick(p.l,ph), name=pick(p.n,ph), rx=p.rx[ph];
   const nm=lib?`<button class="exn" data-ex="${lib}">${esc(name)}</button>`:`<span class="exn">${esc(name)}</span>`;
-  const dis=canEdit()?"":"disabled";
+  const ls=lastFor(p.id,cur.date);
   if(p.log==="c"){
+    const d=!!cur.done[p.id];
     return `<div class="part">${nm}<p class="rx">${linkify(rx)}</p>${p.links?`<div class="chips">${p.links.map(id=>`<button class="chip" data-ex="${id}">${esc(LIBM[id].n)}</button>`).join("")}</div>`:""}
-    <label class="done"><input type="checkbox" id="c-${p.id}" data-p="${p.id}" ${cur.done[p.id]?"checked":""} ${dis}> Done</label><p class="last" id="last-${p.id}">${lastLine(p)}</p></div>`;
+    <button class="donebtn ${d?"on":""}" data-done="${p.id}" aria-pressed="${d}">${d?"Done ✓":"Mark done"}</button></div>`;
   }
-  const n=nsets(rx,w)||1, f=LOGT[p.log], ls=lastFor(p.id), lv=ls&&ls.log[p.id]||[], cv=cur.log[p.id]||[];
-  const rows=Array.from({length:n},(_,s)=>`<div class="set" style="--n:${f.length}"><span>Set ${s+1}</span>${f.map((lab,fi)=>{const v=(cv[s]||[])[fi]??"", ph2=(lv[s]||lv[lv.length-1]||[])[fi]??"";return `<label><input id="f-${p.id}-${s}-${fi}" data-p="${p.id}" data-s="${s}" data-f="${fi}" inputmode="decimal" autocomplete="off" aria-label="Set ${s+1} ${lab}" value="${esc(v)}" placeholder="${esc(ph2)}" ${dis}><span>${lab}</span></label>`}).join("")}</div>`).join("");
-  return `<div class="part">${nm}<p class="rx">${linkify(rx)}${w===4||w===8?" <small>(deload: 1 set less)</small>":""}</p><div class="sets">${rows}</div><p class="last" id="last-${p.id}">${lastLine(p)}</p></div>`;
+  const n=nsets(rx,w)||1, lv=ls&&ls.log[p.id]||[], cv=cur.log[p.id]||[];
+  return `<div class="part">${nm}<p class="rx">${linkify(rxFor(rx,w))}${w===4||w===8?" <small>(deload: 1 set less, ~90% weight)</small>":""}</p>
+    <div class="sets">${Array.from({length:n},(_,s)=>setHTML(p,s,w,lv,cv)).join("")}</div>
+    <p class="last">${ls?`Last time (${esc(fmtShort(ls.date))}): <b>${esc(fmtSets(p.log,ls.log[p.id]))}</b>. Tap ✓ to repeat a set.`:"First time: type what you lift, then tap ✓."}</p></div>`;
 }
 function renderDay(){
   const D=DAYM[cur.day], w=cur.week, ph=phaseOf(w);
-  const past=sessions.filter(s=>s.day===D.id&&s.date!==cur.date).slice(0,8);
-  $("#view").innerHTML=`<div class="bar"><div class="row"><a class="back" href="#train" aria-label="Back" style="display:grid;place-items:center;text-decoration:none">‹</a><h2>${esc(D.short)} · ${esc(D.name)}</h2><span class="status" id="status"></span></div>
-   <div class="meta"><label>Date<input type="date" id="sdate" value="${esc(cur.date)}"></label><label>Week<select id="sweek">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===w?"selected":""}>Week ${i+1}${i===3||i===7?" (deload)":i===11?" (test)":""}</option>`).join("")}</select></label></div></div>
-   ${banner()}
-   ${w===12?`<p class="note">Test week: work up to a 5-rep max on the A lift and record results under History → Tests.</p>`:""}
-   ${D.items.map(it=>`<section class="ex"><div class="hd"><span class="k">${esc(it.k)}</span>${it.ss?'<span class="ss">Superset</span>':""}${it.rest?`<span class="rest">Rest ${esc(it.rest)}</span>`:""}</div>
+  const past=sessions.filter(s=>s.day===D.id&&s.date!==cur.date).slice(0,3);
+  $("#view").innerHTML=`<div class="bar"><div class="row"><button class="back" data-back aria-label="Back">‹</button><h2>${esc(D.short)} · ${esc(D.name)}</h2><span class="status" id="prog"></span></div>
+   <details class="when"><summary>Week ${w} · ${esc(fmtD(cur.date))}${cur.finished?" · finished ✓":""} <span class="chg">Change</span></summary>
+   <div class="meta"><label>Date<input type="date" id="sdate" value="${esc(cur.date)}"></label><label>Week<select id="sweek">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===w?"selected":""}>Week ${i+1}${i===3||i===7?" (deload)":i===11?" (test)":""}</option>`).join("")}</select></label></div></details></div>
+   ${storageNote()}
+   ${w===12?`<p class="note">Test week: work up to a 5-rep max on the A lift, then record results under History → Tests.</p>`:""}
+   ${D.items.map((it,ii)=>`<section class="ex" id="it-${ii}"><div class="hd"><span class="k">${esc(it.k)}</span>${it.ss?'<span class="ss">Superset</span>':""}${it.rest?`<span class="rest">Rest ${esc(it.rest)}</span>`:""}</div>
      ${it.parts.map(p=>partHTML(p,ph,w)).join("")}<p class="how">${linkify(it.note)}</p></section>`).join("")}
-   <section class="ex"><label for="snote" class="exn">Notes</label><textarea id="snote" placeholder="How it felt, anything that hurt, PRs…" ${canEdit()?"":"disabled"}>${esc(cur.note||"")}</textarea></section>
-   <button class="watch" id="finish" style="width:100%;border:0" ${canEdit()?"":"disabled"}>${cur.finished?"Finished · back up again":"Finish workout & back up"}</button>
-   <p class="how" id="finMsg" role="status">${cur.finished?"This workout is finished.":(cloudCfg()?"Saves today's session and backs up all her logs to Google.":"Saves today's session and downloads a backup file of all her logs.")}</p>
-   <h2 class="sec">Past ${esc(D.short)} sessions</h2><div class="past">${past.length?past.map(sessHTML).join(""):'<p class="empty">Nothing logged yet.</p>'}</div>`;
-  setStatus(dirty?"Saving…":sessions.some(s=>s.id===curId())?"Saved":"");
+   <section class="ex"><label for="snote" class="exn">Notes</label><textarea id="snote" placeholder="How it felt, anything that hurt, PRs…" ${storageOK?"":"disabled"}>${esc(cur.note||"")}</textarea></section>
+   <button class="watch" id="finish" ${storageOK?"":"disabled"}>${cur.finished?"Save changes":"Finish workout"}</button>
+   <p class="how">${cur.finished?"Already finished. Changes save as you type.":"Saves the workout, backs it up, and shows a summary."}</p>
+   ${past.length?`<h2 class="sec">Earlier ${esc(D.short)} workouts</h2>${past.map(sessCard).join("")}`:""}`;
+  updateProg();
 }
-const curId=()=>cur.day+"-"+cur.date;
-function sessHTML(s){
-  const D=DAYM[s.day];if(!D)return "";
-  const lines=[];
-  D.items.forEach(it=>it.parts.forEach(p=>{
-    if(p.log==="c"){if(s.done&&s.done[p.id])lines.push(`<li>${esc(pick(p.n,phaseOf(s.week)))}: done</li>`);return}
-    const t=fmtSets(p.log,s.log&&s.log[p.id]);if(t)lines.push(`<li>${esc(pick(p.n,phaseOf(s.week)))}: <b>${esc(t)}</b></li>`);
-  }));
-  if(s.note)lines.push(`<li><i>${esc(s.note)}</i></li>`);
-  return `<details><summary>${esc(D.short)} · ${esc(D.name)} <small>— ${esc(fmtD(s.date))}, wk ${esc(s.week)}${s.finished?" ✓":""}</small></summary><ul>${lines.join("")||"<li>No sets logged</li>"}</ul></details>`;
-}
-function setStatus(t){const e=$("#status");if(!e)return;e.textContent=t;e.className="status"+(t==="Saved"?" ok":/n't|Not/.test(t)?" bad":"")}
-function openDay(dayId,date){
-  date=okDate(date)?date:todayStr();
-  const id=dayId+"-"+date, ex=sessions.find(s=>s.id===id);
-  cur=ex?{day:dayId,date,week:+ex.week||weekFor(date),log:clone(ex.log||{}),done:clone(ex.done||{}),note:ex.note||"",updatedAt:ex.updatedAt||0,finished:!!ex.finished}
-        :{day:dayId,date,week:weekFor(date),log:{},done:{},note:"",updatedAt:0};
-  dirty=false;renderDay();window.scrollTo(0,0);
+function updateProg(){const e=$("#prog");if(!e||!cur)return;const [d,t]=progressOf(cur);e.textContent=d+"/"+t+" done";e.className="status"+(d===t?" ok":"")}
+function sessCard(s){
+  const D=DAYM[s.day],ls=sessLines(s,4),[dn,tot]=progressOf(s);
+  return `<a class="card sess" href="#day-${s.id}"><span class="eye">${esc(fmtD(s.date))} · Week ${s.week} · ${s.finished?"Done ✓":"In progress "+dn+"/"+tot}</span><h3>${esc(D.short)} · ${esc(D.name)}</h3>
+  ${ls.length?`<ul>${ls.map(([a,b])=>`<li>${esc(a)} <b>${esc(b)}</b></li>`).join("")}</ul>`:""}${s.note?`<p class="how">“${esc(s.note)}”</p>`:""}<span class="go">Edit ›</span></a>`;
 }
 
 /* ---------- saving ---------- */
-function queueSave(){if(!canEdit())return;dirty=true;setStatus("Saving…");clearTimeout(saveT);saveT=setTimeout(flush,700)}
-async function flush(){
-  if(!cur||!dirty)return;
-  if(busy){again=true;return}
-  busy=true;
-  const id=curId(), body={day:cur.day,date:cur.date,week:cur.week,log:clone(cur.log),done:clone(cur.done),note:cur.note||"",finished:!!cur.finished,updatedAt:Date.now()};
-  dirty=false;
-  try{await db.doc("sessions/"+id).set(body);cur.updatedAt=body.updatedAt;setStatus("Saved")}
-  catch(e){
-    if(e&&e.code==="invalid_argument"){readOnly=true;setStatus("Not saved");render()}
-    else if(e&&e.code==="quota_exceeded"){setStatus("Storage full, not saved")}
-    else{dirty=true;setStatus("Couldn't save, retrying");setTimeout(flush,2500+Math.random()*1500)}
-  }
-  busy=false;
-  if(again){again=false;if(dirty)flush()}
+function hasData(c){return Object.values(c.log).some(a=>Array.isArray(a)&&a.some(rowHas))||Object.values(c.done).some(Boolean)||!!c.note}
+function queueSave(){if(!storageOK||!cur)return;dirty=true;clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
+function saveNow(){
+  clearTimeout(saveT);if(!cur||!dirty)return true;
+  if(!cur.exists&&!hasData(cur)&&!cur.finished){dirty=false;return true}
+  const key="sessions/"+curId(), prev=store[key];
+  const now=Date.now();store[key]={day:cur.day,date:cur.date,week:cur.week,log:clone(cur.log),done:clone(cur.done),note:cur.note||"",finished:!!cur.finished,updatedAt:now};cur.ts=now;
+  if(!persist([key])){if(prev===undefined)delete store[key];else store[key]=prev;alertNote("Couldn't save: the phone's browser storage is full.");return false}
+  cur.exists=true;dirty=false;sessions=allSessions();return true;
 }
+function alertNote(t){const v=$("#view");if(v)v.insertAdjacentHTML("afterbegin",`<p class="note warn">${esc(t)}</p>`)}
+
+/* ---------- PRs and finish ---------- */
+function prsFor(c){
+  const out=[];
+  DAYM[c.day].items.forEach(it=>it.parts.forEach(p=>{
+    if(p.log==="c")return;
+    const now=bestRow(p.log,c.log[p.id]);if(!now)return;
+    let prior=null;for(const s of sessions){if(s.date>=c.date)continue;const b=bestRow(p.log,s.log[p.id]);if(b&&(!prior||metric(p.log,b)>metric(p.log,prior)))prior=b}
+    if(prior&&metric(p.log,now)>metric(p.log,prior))out.push(pick(p.n,phaseOf(c.week))+": "+fmtSet(p.log,now)+" (was "+fmtSet(p.log,prior)+")");
+  }));
+  return out;
+}
+let finishing=false;
+async function finishWorkout(btn){
+  if(finishing||!cur)return;
+  if(!cur.finished){const [d,t]=progressOf(cur);if(d<t&&!btn.dataset.sure){btn.dataset.sure="1";btn.textContent=d+" of "+t+" done · tap again to finish";return}}
+  finishing=true;btn.disabled=true;btn.textContent="Saving…";
+  const D=DAYM[cur.day];
+  cur.finished=true;dirty=true;
+  if(!saveNow()){finishing=false;btn.disabled=false;btn.textContent="Finish workout";return}
+  hideTimer();
+  const c=normSession(curId(),store["sessions/"+curId()]), [dn,tot]=progressOf(c);
+  const f={title:D.short+" · "+D.name+" done",sub:"Week "+c.week+" · "+fmtD(c.date)+" · "+dn+" of "+tot+" exercises",prs:prsFor(c),lines:sessLines(c,8),foot:""};
+  if(cloudCfg()){btn.textContent="Syncing…";const ok=await syncNow("backup");f.foot=ok?"Saved and synced to the Google Sheet.":"Saved on this phone. No connection right now, so it will sync as soon as there is.";}
+  else{downloadBackup();f.foot="Saved, and a backup file was downloaded.";}
+  flash=f;finishing=false;cur=null;go("train");
+}
+
+/* ---------- rest timer ---------- */
+const T={end:0,total:0,iv:0,fired:false};
+let actx=null;
+function ensureAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){}}
+function beep(){
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}
+  try{if(!actx)return;[0,0.25].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=0.25;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+0.15)})}catch(e){}
+}
+const restSecs=it=>{const m=String(it.rest||"").match(/(\d+)/);return m?(/min/.test(it.rest)?+m[1]*60:+m[1]):0};
+const fmtMS=s=>Math.floor(s/60)+":"+pad(s%60);
+function startRest(pid){
+  const it=ITEM_OF[pid],s=restSecs(it);if(!s)return;
+  ensureAudio();T.end=Date.now()+s*1000;T.total=s;T.fired=false;
+  $("#tlabel").textContent="Rest · "+pick(PARTS[pid].n,phaseOf(cur?cur.week:1));
+  $("#timer").hidden=false;document.body.classList.add("timing");clearInterval(T.iv);T.iv=setInterval(tick,250);tick();
+}
+function tick(){
+  const left=Math.max(0,Math.ceil((T.end-Date.now())/1000));
+  $("#tleft").textContent=fmtMS(left);$("#tbar").style.width=(T.total?100*left/T.total:0)+"%";
+  if(left<=0&&!T.fired){T.fired=true;beep();$("#tlabel").textContent="Rest done · next set";setTimeout(()=>{if(T.fired)hideTimer()},5000)}
+}
+function hideTimer(){clearInterval(T.iv);T.fired=false;const t=$("#timer");if(t)t.hidden=true;document.body.classList.remove("timing")}
 
 /* ---------- History ---------- */
 function renderHistory(){
-  const dis=canEdit()&&testsLoaded?"":"disabled";
-  $("#view").innerHTML=banner()+`<h2 class="sec">Tests</h2><p class="how">Week 1 baseline and week 12 result. The change works itself out.</p>
-  <table class="tests"><thead><tr><th>Test</th><th>Wk 1</th><th>Wk 12</th><th>+/−</th></tr></thead><tbody>${TESTS.map(([k,l])=>{const v=tests[k]||[];return `<tr><td>${esc(l)}</td><td><input id="ts-${k}" data-t="${k}" data-i="0" inputmode="decimal" value="${esc(v[0]??"")}" aria-label="${esc(l)} week 1" ${dis}></td><td><input id="te-${k}" data-t="${k}" data-i="1" inputmode="decimal" value="${esc(v[1]??"")}" aria-label="${esc(l)} week 12" ${dis}></td><td class="ch" id="tc-${k}">${esc(chg(v))}</td></tr>`}).join("")}</tbody></table>
-  <h2 class="sec">All sessions</h2><div class="past">${sessions.length?sessions.map(sessHTML).join(""):'<p class="empty">No workouts logged yet. Open a day under Train to log one.</p>'}</div>`;
+  const tests=getTests(), w=curWeek();
+  const cis=[2,4,6,8,10,12].filter(n=>getCheckin(n)||ciOpen(n));
+  let h=storageNote()+`<h2 class="sec">Workouts</h2>`;
+  if(!sessions.length)h+=`<p class="empty">No workouts logged yet. Finished workouts show up here.</p>`;
+  else{const weeks=[...new Set(sessions.map(s=>s.week))];h+=weeks.map(n=>`<div class="rowhead"><h3>Week ${n}</h3><a href="#week-${n}">Week view ›</a></div>`+sessions.filter(s=>s.week===n).map(sessCard).join("")).join("")}
+  h+=`<h2 class="sec">Check-ins</h2>`+(cis.length?cis.map(n=>{const c=getCheckin(n);return `<a class="card ci" href="#checkin-${n}"><b>Week ${n}</b><span>${c?"Done "+esc(fmtShort(c.date))+(c.bw?" · "+esc(c.bw)+" lb":""):"Not done yet"}</span><span class="go">›</span></a>`}).join(""):`<p class="empty">The first check-in opens at the end of week 2.</p>`);
+  h+=`<h2 class="sec">Tests</h2><p class="how">Week 1 baseline and week 12 result.</p>
+  <table class="tests"><thead><tr><th>Test</th><th>Wk 1</th><th>Wk 12</th><th>±</th></tr></thead><tbody>${TESTS.map(([k,l])=>{const v=Array.isArray(tests[k])?tests[k]:[];return `<tr><td>${esc(l)}</td><td><input id="ts-${k}" data-t="${k}" data-i="0" inputmode="decimal" value="${esc(v[0]??"")}" aria-label="${esc(l)} week 1"></td><td><input id="te-${k}" data-t="${k}" data-i="1" inputmode="decimal" value="${esc(v[1]??"")}" aria-label="${esc(l)} week 12"></td><td class="ch" id="tc-${k}">${esc(chg(v))}</td></tr>`}).join("")}</tbody></table>`;
+  $("#view").innerHTML=h;
 }
 function chg(v){const a=parseFloat(v&&v[0]),b=parseFloat(v&&v[1]);if(isNaN(a)||isNaN(b))return "";const d=Math.round((b-a)*10)/10;return (d>0?"+":"")+d}
-let testT=0,testBusy=false,testAgain=false;
-async function saveTests(){if(testBusy){testAgain=true;return}testBusy=true;try{await db.doc("settings/tests").set({v:clone(tests)})}catch(e){if(e&&e.code==="invalid_argument"){readOnly=true}}testBusy=false;if(testAgain){testAgain=false;saveTests()}}
+let testT=0;
+function saveTests(){const t=clone(getTests());document.querySelectorAll("[data-t]").forEach(e=>{const k=e.dataset.t;t[k]=Array.isArray(t[k])?t[k]:["",""];t[k][+e.dataset.i]=e.value});store["settings/tests"]={v:t,updatedAt:Date.now()};persist(["settings/tests"])}
+
+/* ---------- Check-in ---------- */
+const KEY_PARTS=[["back-squat"],["hip-thrust"],["push-press"],["pullup"],["dips"],["mon-jumps","Jumps (Mon)"],["lsit"]];
+function renderCheckin(n){
+  const c=getCheckin(n)||{}, prev=[n-2,n-4,n-6].map(getCheckin).find(Boolean)||{};
+  const inWin=s=>s.week<=n;
+  const rows=KEY_PARTS.map(([pid,label])=>{
+    const p=PARTS[pid],with_=sessions.filter(s=>inWin(s)&&partHas(s,p));if(!with_.length)return "";
+    const first=with_[with_.length-1],last=with_[0];
+    return `<li>${esc(label||pick(p.n,1))}: ${first===last?`<b>${esc(bestTxt(p,last.log[pid]))}</b>`:`${esc(bestTxt(p,first.log[pid]))} → <b>${esc(bestTxt(p,last.log[pid]))}</b>`}</li>`}).join("");
+  const fin=sessions.filter(s=>s.finished&&(s.week===n||s.week===n-1)).length;
+  const fld=(k,l,u)=>`<label class="cf">${l}<span><input id="ci-${k}" data-ci="${k}" inputmode="decimal" value="${esc(c[k]??"")}" placeholder="${esc(prev[k]??"")}"><em>${u}</em></span></label>`;
+  $("#view").innerHTML=`<div class="bar"><div class="row"><button class="back" data-back aria-label="Back">‹</button><h2>Week ${n} check-in</h2></div></div>
+  <section class="ex"><h3>Workouts</h3><p class="big">${fin} of 8 <small>finished in weeks ${n-1}–${n}</small></p></section>
+  <section class="ex"><h3>Progress since you started</h3>${rows?`<ul class="plain">${rows}</ul><p class="how">Best set from your first log → your latest.</p>`:`<p class="how">Nothing logged yet.</p>`}</section>
+  <section class="ex"><h3>Measurements <small>(optional)</small></h3><div class="cfs">${fld("bw","Bodyweight","lb")}${fld("waist","Waist","in")}${fld("hips","Hips","in")}</div>
+  ${prev.date?`<p class="how">Grey numbers are from your last check-in (${esc(fmtShort(prev.date))}).</p>`:""}</section>
+  <section class="ex"><h3>Energy lately</h3><div class="energy">${[1,2,3,4,5].map(e=>`<button data-energy="${e}" class="${+c.energy===e?"on":""}" aria-pressed="${+c.energy===e}">${e}</button>`).join("")}</div><p class="how">1 = drained, 5 = great.</p></section>
+  <section class="ex"><label for="ci-note" class="exn">How's it going? Anything sore or hurting?</label><textarea id="ci-note" data-ci="note">${esc(c.note||"")}</textarea></section>
+  <button class="watch" id="ciSave" data-n="${n}">Save check-in</button>`;
+}
+function saveCheckin(n,patch){
+  const k="checkins/w"+n, c=Object.assign({},getCheckin(n)||{},patch,{week:n,date:(getCheckin(n)||{}).date||todayStr(),updatedAt:Date.now()});
+  store[k]=c;persist([k]);
+}
 
 /* ---------- Learn ---------- */
+let learnTab="ex",learnQ="";
 function renderLearn(){
   $("#view").innerHTML=`<div class="seg" role="tablist">${[["ex","Exercises"],["terms","Terms"],["plan","Plan"]].map(([k,l])=>`<button role="tab" data-lt="${k}" class="${learnTab===k?"on":""}" aria-selected="${learnTab===k}">${l}</button>`).join("")}</div>
   ${learnTab!=="plan"?`<input class="search" id="q" type="search" placeholder="Search" value="${esc(learnQ)}" aria-label="Search">`:""}<div id="lbody" class="lib"></div>`;
@@ -508,15 +739,14 @@ function renderLearn(){
 function renderLearnBody(){
   const q=learnQ.toLowerCase().trim(), el=$("#lbody");if(!el)return;
   if(learnTab==="ex"){
-    const L=LIB.filter(x=>!q||(x.n+" "+x.how+" "+x.ty).toLowerCase().includes(q));
-    const groups=["Plyo","Lower","Upper","Core","Pilates","Warm-up"];
-    el.innerHTML=groups.map(g=>{const xs=L.filter(x=>x.ty===g);return xs.length?`<h3>${g}</h3>`+xs.map(x=>`<button class="item" data-ex="${x.id}"><b>${esc(x.n)}</b><span>${esc(daysOf(x.id).join(", ")||"Reference")}</span></button>`).join(""):""}).join("")||'<p class="empty">No match.</p>';
+    const L=LIB.filter(x=>!q||(x.n+" "+x.how+" "+x.ty).toLowerCase().includes(q)).sort((a,b)=>(q&&!a.n.toLowerCase().includes(q))-(q&&!b.n.toLowerCase().includes(q)));
+    const item=x=>`<button class="item" data-ex="${x.id}"><b>${esc(x.n)}</b><span>${esc(x.ty)} · ${esc(daysOf(x.id).join(", ")||"Reference")}</span></button>`;
+    if(q){el.innerHTML=L.map(item).join("")||'<p class="empty">No match.</p>';return}
+    el.innerHTML=["Plyo","Lower","Upper","Core","Pilates","Warm-up"].map(g=>{const xs=L.filter(x=>x.ty===g);return xs.length?`<h3>${g}</h3>`+xs.map(x=>`<button class="item" data-ex="${x.id}"><b>${esc(x.n)}</b><span>${esc(daysOf(x.id).join(", ")||"Reference")}</span></button>`).join(""):""}).join("")||'<p class="empty">No match.</p>';
   }else if(learnTab==="terms"){
-    const T=TERMS.map((t,i)=>({...t,i})).filter(t=>!q||(t.t+" "+t.m).toLowerCase().includes(q));
-    el.innerHTML=T.map(t=>`<button class="item" data-term="${t.i}"><b>${esc(t.t)}</b><span>${esc(t.m)}</span></button>`).join("")||'<p class="empty">No match.</p>';
-  }else{
-    el.innerHTML=`<dl class="plan">${PLAN.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${linkify(b)}</dd>`).join("")}</dl>`;
-  }
+    const T2=TERMS.map((t,i)=>({...t,i})).filter(t=>!q||(t.t+" "+t.m).toLowerCase().includes(q));
+    el.innerHTML=T2.map(t=>`<button class="item" data-term="${t.i}"><b>${esc(t.t)}</b><span>${esc(t.m)}</span></button>`).join("")||'<p class="empty">No match.</p>';
+  }else el.innerHTML=`<dl class="plan">${PLAN.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${linkify(b)}</dd>`).join("")}</dl>`;
 }
 function daysOf(lib){const out=[];DAYS.forEach(d=>{if(d.items.some(it=>it.parts.some(p=>[].concat(p.l||[]).includes(lib)||(p.links||[]).includes(lib))))out.push(d.short)});return out}
 
@@ -527,196 +757,217 @@ function openEx(id){
   const x=LIBM[id];if(!x)return;
   const pids=Object.values(PARTS).filter(p=>[].concat(p.l||[]).includes(id)).map(p=>p.id);
   const hist=[];
-  for(const s of sessions){for(const pid of pids){const p=PARTS[pid];const t=fmtSets(p.log,s.log&&s.log[pid]);if(t)hist.push(`<li>${esc(fmtD(s.date))}, wk ${esc(s.week)}: <b>${esc(t)}</b></li>`)}if(hist.length>=6)break}
+  for(const s of sessions){for(const pid of pids){const t=fmtSets(PARTS[pid].log,s.log[pid]);if(t)hist.push(`<li>${esc(fmtShort(s.date))}, wk ${s.week}: <b>${esc(t)}</b></li>`)}if(hist.length>=6)break}
   openSheet(`<span class="ty">${esc(x.ty)}${daysOf(id).length?" · "+esc(daysOf(id).join(", ")):""}</span><h2 id="shTitle">${esc(x.n)}</h2><p>${linkify(x.how)}</p>
   <a class="watch" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x.q)}" target="_blank" rel="noopener">Watch examples on YouTube</a>
-  ${pids.length?`<h3>Her recent sets</h3>${hist.length?`<ul>${hist.join("")}</ul>`:'<p class="how">None logged yet.</p>'}`:""}`);
+  ${pids.length?`<h3>Your recent sets</h3>${hist.length?`<ul>${hist.join("")}</ul>`:'<p class="how">None logged yet.</p>'}`:""}`);
 }
 function openTerm(i){const t=TERMS[i];if(!t)return;openSheet(`<span class="ty">Term</span><h2 id="shTitle">${esc(t.t)}</h2><p>${esc(t.m)}</p>`)}
 function openSettings(){
-  openSheet(`<span class="ty">Settings</span><h2 id="shTitle">Program start</h2><p>Week 1 starts on this date. The app uses it to show the week, the phase and deload weeks.</p>
-  <input type="date" id="startSet" value="${esc(startDate)}" ${canEdit()&&progLoaded?"":"disabled"} aria-label="Program start date"><h3>Automatic backup</h3>${cloudCfg()?`<p class="how">On. Each finished workout is copied to Google. Last backup: ${esc(fmtT(lastCloud()))}.</p>
-  <button class="watch" id="bkCloud" style="width:100%;border:0">Back up now</button>
-  <button class="chip" id="bkCloudRestore" style="width:100%;height:44px">Restore from Google</button>`:`<p class="how">Off. Open the app from the personal link you were sent to turn it on.</p>`}
-  <h3>Backup file</h3><p class="how">Logs live only in this browser on this phone. Save a backup every few weeks, and before clearing browser data or switching phones.</p>
-  <button class="watch" id="bkDl" style="width:100%;border:0">Download backup file</button>
-  <button class="chip" id="bkCopy" style="width:100%;height:44px">Copy backup as text</button>
-  <h3>Restore</h3><p class="how">Pick a backup file, or paste backup text and tap Restore. This replaces what's on this phone.</p>
-  <input type="file" id="bkFile" accept=".json,application/json,text/plain" style="width:100%;margin-bottom:8px">
+  openSheet(`<span class="ty">Settings</span><h2 id="shTitle">Program start</h2><p>Week 1 starts on this date. The app uses it for the week, phase and deload weeks.</p>
+  <input type="date" id="startSet" value="${esc(startDate())}" aria-label="Program start date">
+  <h3>Sync with Google Sheet</h3>${cloudCfg()?`<p class="how">On. Workouts sync automatically, so the app shows the same data wherever it's opened. ${esc(syncText())}.</p>
+  <button class="watch" id="bkCloud">Sync now</button>`:`<p class="how">Off. Open the app from the personal link you were sent to turn it on.</p>`}
+  <h3>Backup file</h3><p class="how">Logs live in this browser on this phone. A file backup is a second copy.</p>
+  <button class="chip wide" id="bkDl">Download backup file</button><button class="chip wide" id="bkCopy">Copy backup as text</button>
+  <h3>Restore from a file</h3><p class="how">Pick a backup file, or paste backup text and tap Restore. This replaces what's on this phone.</p>
+  <input type="file" id="bkFile" accept=".json,application/json,text/plain">
   <textarea id="bkText" placeholder="Paste backup text here" aria-label="Backup text"></textarea>
-  <button class="chip" id="bkRestore" style="width:100%;height:44px;margin-top:8px">Restore</button>
-  <p class="how" id="bkMsg" role="status"></p>`);
+  <button class="chip wide" id="bkRestore">Restore</button><p class="how" id="bkMsg" role="status"></p>
+  <h3>Start over</h3><p class="how">Erases every workout, check-in, test result and the start date${cloudCfg()?", here and in the synced Sheet (older snapshots stay in its Backups tab)":" on this phone"}. Download a backup first if you might want this data back.</p>
+  <button class="chip wide danger" id="resetAll">Start over</button>`);
 }
-async function saveStart(v){if(!okDate(v)||!canEdit())return;startDate=v;renderBand();try{await db.doc("settings/program").set({startDate:v})}catch(e){if(e&&e.code==="invalid_argument")readOnly=true}render()}
+function setStart(v){if(!okDate(v))return;store["settings/program"]={startDate:v,updatedAt:Date.now()};persist(["settings/program"],true);render()}
 
-/* ---------- routing ---------- */
-function render(){
-  renderBand();
-  const h=(location.hash||"#train").slice(1);
-  const m=h.match(/^day-(mon|tue|thu|fri)$/);
-  route=m?"day":["history","learn"].includes(h)?h:"train";
-  document.body.classList.toggle("inday",route==="day");
-  ["train","history","learn"].forEach(k=>$("#t-"+k).classList.toggle("on",route===k||(route==="day"&&k==="train")));
-  if(route==="day"){if(!cur||cur.day!==m[1])openDay(m[1],todayStr());else renderDay()}
-  else{cur=route==="day"?cur:null;if(route==="history")renderHistory();else if(route==="learn")renderLearn();else renderHome()}
+/* ---------- backups ---------- */
+function backupText(){return JSON.stringify({app:"gymnastics-strength-tracker",v:1,saved:new Date().toISOString(),data:store})}
+function bkMsg(t){const e=$("#bkMsg");if(e)e.textContent=t}
+function lastBackup(){return +lsGet(LS+".lastBackup")||0}
+function downloadBackup(){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backupText()],{type:"application/json"}));a.download="workout-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();
+  lsSet(LS+".lastBackup",String(Date.now()));
 }
-addEventListener("hashchange",()=>{closeSheet();if(dirty)flush();cur=null;render();window.scrollTo(0,0)});
+function restore(text){
+  let o;try{o=JSON.parse(text)}catch(e){bkMsg("That isn't a backup.");return}
+  const d=o&&o.app==="gymnastics-strength-tracker"&&o.data;
+  if(!d||typeof d!=="object"){bkMsg("That isn't a backup from this app.");return}
+  const next={},now=Date.now();for(const k of Object.keys(d))if(k!=="meta/reset"&&KEY_RE.test(k)&&d[k]&&typeof d[k]==="object"&&!Array.isArray(d[k]))next[k]=Object.assign({},d[k],{updatedAt:now});
+  const prev=store;store=next;if(!persist(Object.keys(next),true)){store=prev;bkMsg("Couldn't restore: storage full.");return}
+  sessions=allSessions();cur=null;bkMsg("Restored "+sessions.length+" workouts.");render();
+}
+
+/* ---------- sync with Google Sheet ---------- */
+const CLOUD_K=LS+".cloud";
+const KEY_RE=/^(sessions\/[a-z]{3}-\d{4}-\d{2}-\d{2}|settings\/(program|tests)|checkins\/w\d{1,2}|meta\/reset)$/;
+(function(){try{const q=new URLSearchParams(location.search),id=q.get("backup"),k=q.get("key");
+  if(id&&k&&/^[A-Za-z0-9_-]{20,120}$/.test(id)&&/^[A-Za-z0-9_-]{8,80}$/.test(k))localStorage.setItem(CLOUD_K,JSON.stringify({id,k}))}catch(e){}})();
+function cloudCfg(){try{const c=JSON.parse(lsGet(CLOUD_K)||"null");return c&&/^[A-Za-z0-9_-]{20,120}$/.test(c.id)&&typeof c.k==="string"?c:null}catch(e){return null}}
+const cloudUrl=c=>"https://script.google.com/macros/s/"+c.id+"/exec";
+const lastCloud=()=>+lsGet(LS+".lastCloud")||0;
+const latestChange=()=>Object.values(store).reduce((m,v)=>Math.max(m,+(v&&v.updatedAt)||0),0);
+const fmtT=t=>t?new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
+const tsOf=v=>+(v&&v.updatedAt)||0;
+function cleanStore(d){const o={};if(d&&typeof d==="object"&&!Array.isArray(d))for(const k of Object.keys(d))if(KEY_RE.test(k)&&d[k]&&typeof d[k]==="object"&&!Array.isArray(d[k]))o[k]=d[k];return o}
+/* keep, for each item, whichever copy changed last; a start-over marker drops everything older */
+function mergeStores(a,b){
+  const R=Math.max(+((a["meta/reset"]||{}).at)||0,+((b["meta/reset"]||{}).at)||0), out={};
+  for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
+    if(k==="meta/reset")continue;
+    const v=tsOf(a[k])>=tsOf(b[k])?(a[k]!==undefined?a[k]:b[k]):b[k];
+    if(v&&(!R||tsOf(v)>=R))out[k]=v;
+  }
+  if(R)out["meta/reset"]={at:R,updatedAt:R};
+  return out;
+}
+function logRows(){
+  const out=[];
+  sessions.slice().reverse().forEach(s=>{const D=DAYM[s.day],dn=D.short+" · "+D.name;
+    D.items.forEach(it=>it.parts.forEach(p=>{const nm=pick(p.n,phaseOf(s.week));
+      if(p.log==="c"){if(s.done[p.id])out.push([s.date,dn,s.week,nm,"done"])}
+      else{const t=fmtSets(p.log,s.log[p.id]);if(t)out.push([s.date,dn,s.week,nm,t])}}));
+    if(s.note)out.push([s.date,dn,s.week,"Notes",s.note]);});
+  [2,4,6,8,10,12].forEach(n=>{const c=getCheckin(n);if(!c)return;
+    const parts=[c.bw?"bodyweight "+c.bw+" lb":"",c.waist?"waist "+c.waist+" in":"",c.hips?"hips "+c.hips+" in":"",c.energy?"energy "+c.energy+"/5":"",c.note?String(c.note):""].filter(Boolean);
+    out.push([String(c.date||""),"Check-in",n,"Week "+n+" check-in",parts.join(" · ")])});
+  return out;
+}
+let syncing=false,syncAgain=false,syncT=0,syncDue=0,syncFail=false;
+function syncText(){const p=Object.keys(dirtyKeys()).length>0;return syncing?"Syncing…":syncFail&&p?"Offline: saved on this phone, it will sync when there's signal":p?"Waiting to sync":"Synced "+fmtT(lastCloud())}
+function updateSyncUI(){const e=$("#syncNote");if(e)e.textContent=syncText()}
+/* sync at the sooner of what's already planned and this */
+function scheduleSync(ms){if(!cloudCfg())return;const due=Date.now()+ms;if(syncDue&&syncDue<=due)return;clearTimeout(syncT);syncDue=due;syncT=setTimeout(()=>{syncDue=0;syncNow("sync")},ms)}
+const waitIdle=()=>new Promise(res=>{const i=setInterval(()=>{if(!syncing){clearInterval(i);res()}},100)});
+async function syncNow(op,opts){
+  const c=cloudCfg();if(!c)return false;
+  if(syncing){if(op!=="backup"){syncAgain=true;return false}await waitIdle()}
+  syncing=true;clearTimeout(syncT);syncDue=0;updateSyncUI();
+  const sent=dirtyKeys(),changes={},since=+lsGet(LS+".cursor")||0;
+  Object.keys(sent).forEach(k=>{if(store[k]!==undefined)changes[k]=store[k]});
+  try{
+    const body={key:c.k,op,since,changes};if(op==="backup")body.rows=logRows();
+    const r=await fetch(cloudUrl(c),{method:"POST",keepalive:!!(opts&&opts.keepalive),headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
+    const j=await r.json();if(!j||j.ok!==true||!j.data||typeof j.data!=="object"||typeof j.now!=="number")throw new Error("refused");
+    const d=dirtyKeys();Object.keys(sent).forEach(k=>{if(d[k]===sent[k])delete d[k]});lsSet(LS+".dirty",JSON.stringify(d));
+    lsSet(LS+".cursor",String(j.now));lsSet(LS+".lastCloud",String(Date.now()));syncFail=false;
+    applyRemote(j.data);
+    /* the Sheet's copy was emptied by hand: send everything again */
+    if(j.total===0&&since>0&&Object.keys(store).length){markDirty(Object.keys(store));scheduleSync(500)}
+    return true;
+  }catch(e){syncFail=true;return false}
+  finally{syncing=false;updateSyncUI();if(syncAgain){syncAgain=false;scheduleSync(1500)}}
+}
+function applyRemote(data){
+  const merged=mergeStores(store,cleanStore(data));
+  if(JSON.stringify(merged)===JSON.stringify(store))return;
+  store=merged;applying=true;persist();applying=false;sessions=allSessions();
+  const a=document.activeElement,typing=a&&a.matches&&a.matches("input,textarea");
+  if(route==="day"&&cur){
+    const s=store["sessions/"+curId()];
+    if(!dirty&&!typing&&s&&tsOf(s)>(cur.ts||0))openDay(cur.day,cur.date);
+    else if(!s&&cur.exists&&!dirty&&!typing){cur=null;render()}
+    return;
+  }
+  if(typing)return;
+  render();
+}
+/* ---------- routing ---------- */
+let route="train", navCount=0;
+function go(h){location.hash=h}
+function render(){
+  const h=decodeURIComponent((location.hash||"#train").slice(1));
+  let m;viewWeek=0;
+  if((m=h.match(/^day-(mon|tue|thu|fri)(?:-(\d{4}-\d{2}-\d{2}))?$/))){route="day";const date=m[2]||todayStr();if(!cur||cur.day!==m[1]||cur.date!==date)openDay(m[1],date);else renderDay()}
+  else if((m=h.match(/^week-(\d{1,2})$/))&&+m[1]>=1&&+m[1]<=12){route="week";renderWeek(+m[1])}
+  else if((m=h.match(/^checkin-(\d{1,2})$/))&&+m[1]>=2&&+m[1]<=12&&+m[1]%2===0){route="checkin";renderCheckin(+m[1])}
+  else{route=["history","learn"].includes(h)?h:"train";if(route==="history")renderHistory();else if(route==="learn")renderLearn();else renderHome()}
+  if(route!=="week")renderBand();
+  document.body.classList.toggle("inday",route==="day"||route==="checkin");
+  ["train","history","learn"].forEach(k=>$("#t-"+k).classList.toggle("on",route===k||((route==="day"||route==="week"||route==="checkin")&&k==="train")));
+}
+addEventListener("hashchange",()=>{closeSheet();if(dirty)saveNow();if(route==="day"&&!/^#day-/.test(location.hash))cur=null;navCount++;render();window.scrollTo(0,0)});
 
 /* ---------- events ---------- */
-$("#view").addEventListener("input",e=>{
+const V=$("#view");
+V.addEventListener("input",e=>{
   const t=e.target;
   if(t.id==="q"){learnQ=t.value;renderLearnBody();return}
-  if(t.dataset.t){const k=t.dataset.t,i=+t.dataset.i;tests[k]=tests[k]||["",""];tests[k][i]=t.value;$("#tc-"+k).textContent=chg(tests[k]);if(canEdit()&&testsLoaded){clearTimeout(testT);testT=setTimeout(saveTests,800)}return}
+  if(t.dataset.t){$("#tc-"+t.dataset.t).textContent=chg([$("#ts-"+t.dataset.t).value,$("#te-"+t.dataset.t).value]);clearTimeout(testT);testT=setTimeout(saveTests,500);return}
+  if(t.dataset.ci){const n=+$("#ciSave").dataset.n;saveCheckin(n,{[t.dataset.ci]:t.value});return}
   if(!cur)return;
   if(t.id==="snote"){cur.note=t.value;queueSave();return}
   const p=t.dataset.p;if(!p)return;
-  if(t.type==="checkbox"){cur.done[p]=t.checked;queueSave();return}
-  const s=+t.dataset.s,f=+t.dataset.f;
-  const arr=cur.log[p]=cur.log[p]||[];while(arr.length<=s)arr.push([]);arr[s][f]=t.value;queueSave();
+  const s=+t.dataset.s,f=+t.dataset.f, arr=cur.log[p]=cur.log[p]||[];
+  while(arr.length<=s)arr.push([]);arr[s][f]=t.value;
+  const b=document.querySelector(`[data-chk="${p}"][data-s="${s}"]`);if(b)b.classList.toggle("on",rowHas(arr[s]));
+  queueSave();updateProg();
 });
-$("#view").addEventListener("change",e=>{
+V.addEventListener("change",e=>{
   const t=e.target;
-  if(t.id==="sdate"&&cur){if(dirty)flush();openDay(cur.day,t.value)}
-  if(t.id==="sweek"&&cur){cur.week=+t.value;const had=sessions.some(s=>s.id===curId())||Object.keys(cur.log).length||Object.keys(cur.done).length;renderDay();if(had)queueSave()}
-  if(t.id==="startInline")saveStart(t.value);
+  if(t.id==="sdate"&&cur&&okDate(t.value)){saveNow();go("day-"+cur.day+"-"+t.value);return}
+  if(t.id==="sweek"&&cur){cur.week=+t.value;renderDay();if(cur.exists||hasData(cur)){dirty=true;saveNow()}return}
+  if(t.id==="startInline")setStart(t.value);
+  const p=t.dataset.p;
+  if(p&&cur&&+t.dataset.f===LOGT[PARTS[p].log].length-1&&rowHas((cur.log[p]||[])[+t.dataset.s])){startRest(p);scheduleSync(1500)}
+});
+V.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||!e.target.dataset.p)return;
+  e.preventDefault();const ins=[...V.querySelectorAll("input[data-p]")],i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else e.target.blur();
 });
 document.addEventListener("click",e=>{
   const b=e.target.closest("button,a");if(!b)return;
   if(b.id==="shx"){closeSheet();return}
   if(b.id==="gear"){openSettings();return}
-  if(b.id==="bkNow"){if(cloudCfg()){b.textContent="Backing up…";cloudBackup().then(()=>renderHome())}else{downloadBackup();renderHome()}return}
-  if(b.id==="finish"&&cur&&canEdit()){(async()=>{clearTimeout(saveT);cur.finished=true;dirty=true;await flush();const m=$("#finMsg");b.textContent="Finished · back up again";
-    if(cloudCfg()){if(m)m.textContent="Saved. Backing up…";const ok=await cloudBackup();if(m)m.textContent=ok?"Saved and backed up. Nice work.":"Saved on this phone. The backup didn't go through (no signal?), so it will try again next time the app opens.";}
-    else{downloadBackup();if(m)m.textContent="Saved and backed up as workout-backup-"+todayStr()+".json. Nice work.";}})();return}
+  if(b.dataset.back!==undefined){if(navCount>0)history.back();else go("train");return}
   if(b.dataset.ex){openEx(b.dataset.ex);return}
   if(b.dataset.term!==undefined){openTerm(+b.dataset.term);return}
   if(b.dataset.lt){learnTab=b.dataset.lt;learnQ="";renderLearn();return}
-  if(b.dataset.copy&&cur){
-    const pid=b.dataset.copy,s=lastFor(pid);if(!s)return;
-    const src=s.log[pid]||[],p=PARTS[pid],n=document.querySelectorAll(`[data-p="${pid}"][data-f="0"]`).length;
-    cur.log[pid]=Array.from({length:n},(_,i)=>clone(src[i]||src[src.length-1]||[]));
-    cur.log[pid].forEach((r,si)=>r.forEach((v,fi)=>{const el=$(`#f-${pid}-${si}-${fi}`);if(el)el.value=v??""}));
-    queueSave();
+  if(b.id==="finish"){finishWorkout(b);return}
+  if(b.id==="tplus"){T.end+=30000;T.total+=30;T.fired=false;tick();return}
+  if(b.id==="tskip"){hideTimer();return}
+  if(b.id==="bkNow"){downloadBackup();render();return}
+  if(b.id==="ciSave"){const n=+b.dataset.n;saveCheckin(n,{});flash={title:"Week "+n+" check-in saved",sub:"See it any time under History."};go("train");return}
+  if(b.dataset.energy){const n=+$("#ciSave").dataset.n;saveCheckin(n,{energy:+b.dataset.energy});document.querySelectorAll("[data-energy]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});return}
+  if(!cur)return;
+  if(b.dataset.done){const p=b.dataset.done,on=!cur.done[p];cur.done[p]=on;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.textContent=on?"Done ✓":"Mark done";queueSave();updateProg();scheduleSync(1500);return}
+  if(b.dataset.chk){
+    const p=b.dataset.chk,s=+b.dataset.s,n=LOGT[PARTS[p].log].length,arr=cur.log[p]=cur.log[p]||[];
+    while(arr.length<=s)arr.push([]);
+    for(let f=0;f<n;f++){const inp=$(`#f-${p}-${s}-${f}`);if(inp&&!String(inp.value).trim()&&inp.placeholder){inp.value=inp.placeholder;arr[s][f]=inp.placeholder}}
+    if(!rowHas(arr[s])){const inp=$(`#f-${p}-${s}-0`);if(inp)inp.focus();return}
+    b.classList.add("on");queueSave();updateProg();startRest(p);scheduleSync(1500);return;
   }
 });
-$("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")closeSheet()});
-$("#scrim").addEventListener("change",e=>{if(e.target.id==="startSet")saveStart(e.target.value)});
-addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
-addEventListener("pagehide",()=>{if(dirty)flush()});
-
-/* ---------- data ---------- */
-function onSessions(){
-  if(route==="day"&&cur){
-    const s=sessions.find(x=>x.id===curId());
-    if(s&&!dirty&&!busy&&(s.updatedAt||0)>(cur.updatedAt||0)){
-      cur.log=clone(s.log||{});cur.done=clone(s.done||{});cur.note=s.note||"";cur.updatedAt=s.updatedAt;
-      if(+s.week!==cur.week){cur.week=+s.week||cur.week;renderDay();return}
-      document.querySelectorAll("#view [data-p]").forEach(el=>{if(el===document.activeElement)return;const p=el.dataset.p;if(el.type==="checkbox")el.checked=!!cur.done[p];else el.value=((cur.log[p]||[])[+el.dataset.s]||[])[+el.dataset.f]??""});
-      const n=$("#snote");if(n&&n!==document.activeElement)n.value=cur.note;
-    }
-    Object.values(PARTS).filter(p=>p.day===cur.day).forEach(p=>{const el=$("#last-"+p.id);if(el)el.innerHTML=lastLine(p)});
-    if(dirty)setStatus("Saving…");else if(s)setStatus("Saved");
-  }else if(route==="history"){if(!document.activeElement||!document.activeElement.dataset.t)renderHistory()}
-  else if(route==="train")renderHome();
-}
-/* ---------- local storage (this phone only) ---------- */
-const LS="gst.v1";
-let store={}, subs=[];
-function lsRead(){try{const v=JSON.parse(localStorage.getItem(LS)||"{}");return v&&typeof v==="object"?v:{}}catch(e){return {}}}
-function lsWrite(){localStorage.setItem(LS,JSON.stringify(store))}
-function snapDoc(path){const v=store[path];return {id:path.split("/").pop(),exists:v!==undefined,data:()=>v,metadata:{fromCache:false,hasPendingWrites:false}}}
-function snapSessions(){const docs=Object.keys(store).filter(k=>k.startsWith("sessions/")).map(snapDoc).sort((a,b)=>String(b.data().date).localeCompare(String(a.data().date)));return {docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false}}}
-function notify(){subs.forEach(f=>f())}
-function makeLocalDb(){
-  try{localStorage.setItem(LS+".t","1");localStorage.removeItem(LS+".t")}catch(e){return null}
-  store=lsRead();
-  const coll={orderBy(){return coll},limit(){return coll},onSnapshot(next){const f=()=>next(snapSessions());subs.push(f);setTimeout(f,0);return ()=>{}}};
-  return {
-    collection:()=>coll,
-    doc:path=>({
-      set:async body=>{const old=store[path];store[path]=clone(body);try{lsWrite()}catch(e){if(old===undefined)delete store[path];else store[path]=old;throw {code:"quota_exceeded"}}notify()},
-      onSnapshot(next){const f=()=>next(snapDoc(path));subs.push(f);setTimeout(f,0);return ()=>{}}
-    })
-  };
-}
-function backupText(){return JSON.stringify({app:"gymnastics-strength-tracker",v:1,saved:new Date().toISOString(),data:store})}
-function lastBackup(){try{return +localStorage.getItem(LS+".lastBackup")||0}catch(e){return 0}}
-function downloadBackup(){
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([backupText()],{type:"application/json"}));a.download="workout-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();
-  try{localStorage.setItem(LS+".lastBackup",String(Date.now()))}catch(e){}
-}
-function bkMsg(t){const e=$("#bkMsg");if(e)e.textContent=t}
-function restore(text){
-  let o;try{o=JSON.parse(text)}catch(e){bkMsg("That isn't a backup.");return}
-  const d=o&&o.app==="gymnastics-strength-tracker"&&o.data;
-  if(!d||typeof d!=="object"){bkMsg("That isn't a backup from this app.");return}
-  const next={};for(const k of Object.keys(d))if(/^(sessions\/[a-z]{3}-\d{4}-\d{2}-\d{2}|settings\/(program|tests))$/.test(k)&&d[k]&&typeof d[k]==="object")next[k]=d[k];
-  const prev=store;store=next;try{lsWrite()}catch(e){store=prev;bkMsg("Couldn't restore: storage full.");return}
-  bkMsg("Restored "+Object.keys(next).filter(k=>k.startsWith("sessions/")).length+" sessions.");notify();
-}
 $("#scrim").addEventListener("click",async e=>{
   const id=e.target.id;
+  if(e.target===$("#scrim")){closeSheet();return}
   if(id==="bkDl"){downloadBackup();bkMsg("Backup downloaded. Keep it in Files or email it to yourself.")}
   if(id==="bkCopy"){try{await navigator.clipboard.writeText(backupText());bkMsg("Copied. Paste it into Notes or an email to keep it.")}catch(err){const t=$("#bkText");t.value=backupText();t.select();bkMsg("Copy the selected text above and keep it somewhere safe.")}}
-  if(id==="bkCloud"){bkMsg("Backing up…");const ok=await cloudBackup();bkMsg(ok?"Backed up to Google.":"Couldn't reach Google. Check the connection and try again.")}
-  if(id==="bkCloudRestore"){if(e.target.dataset.sure){cloudRestore()}else{e.target.dataset.sure="1";e.target.textContent="Tap again to replace this phone's logs"}}
   if(id==="bkRestore"){const t=$("#bkText").value.trim();if(t)restore(t);else bkMsg("Paste backup text first, or pick a file.")}
+  if(id==="bkCloud"){bkMsg("Syncing…");const ok=await syncNow("sync");bkMsg(ok?"Synced.":"Couldn't reach Google. Check the connection and try again.")}
+  if(id==="resetAll"){
+    const b=e.target;
+    if(b.dataset.sure!=="2"){b.dataset.sure=b.dataset.sure?"2":"1";b.textContent=b.dataset.sure==="1"?"Erase everything on this phone?":"Tap once more to erase";return}
+    const now=Date.now();store={"meta/reset":{at:now,updatedAt:now}};persist(["meta/reset"],true);sessions=allSessions();cur=null;hideTimer();
+    try{localStorage.removeItem(LS+".lastBackup")}catch(err){}if(cloudCfg())syncNow("sync");
+    closeSheet();flash={title:"Fresh start",sub:"All logs on this phone are erased. Set the start date to begin week 1."};
+    if(location.hash==="#train")render();else go("train");return;
+  }
 });
-$("#scrim").addEventListener("change",e=>{if(e.target.id==="bkFile"&&e.target.files[0]){e.target.files[0].text().then(restore)}});
+$("#scrim").addEventListener("change",e=>{
+  if(e.target.id==="startSet")setStart(e.target.value);
+  if(e.target.id==="bkFile"&&e.target.files[0])e.target.files[0].text().then(restore);
+});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+addEventListener("pagehide",()=>{if(dirty)saveNow();if(cloudCfg()&&Object.keys(dirtyKeys()).length)syncNow("sync",{keepalive:true})});
+let lastWake=Date.now();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(dirty)saveNow();if(cloudCfg()&&Object.keys(dirtyKeys()).length)syncNow("sync",{keepalive:true})}else{if(T.end&&!$("#timer").hidden)tick();if(cloudCfg()&&Date.now()-lastWake>20000)syncNow("sync");lastWake=Date.now()}});
 
-/* ---------- automatic backup to Google Sheet ---------- */
-const CLOUD_K=LS+".cloud";
-(function(){try{const q=new URLSearchParams(location.search),id=q.get("backup"),k=q.get("key");
-  if(id&&k&&/^[A-Za-z0-9_-]{20,120}$/.test(id)&&/^[A-Za-z0-9_-]{8,80}$/.test(k))localStorage.setItem(CLOUD_K,JSON.stringify({id,k}))}catch(e){}})();
-function cloudCfg(){try{const c=JSON.parse(localStorage.getItem(CLOUD_K)||"null");return c&&/^[A-Za-z0-9_-]{20,120}$/.test(c.id)&&typeof c.k==="string"?c:null}catch(e){return null}}
-const cloudUrl=c=>"https://script.google.com/macros/s/"+c.id+"/exec";
-function lastCloud(){try{return +localStorage.getItem(LS+".lastCloud")||0}catch(e){return 0}}
-const latestChange=()=>sessions.reduce((m,s)=>Math.max(m,s.updatedAt||0),0);
-const fmtT=t=>t?new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
-function logRows(){
-  const out=[];
-  sessions.slice().reverse().forEach(s=>{const D=DAYM[s.day];if(!D)return;const dn=D.short+" · "+D.name;
-    D.items.forEach(it=>it.parts.forEach(p=>{const nm=pick(p.n,phaseOf(s.week));
-      if(p.log==="c"){if(s.done&&s.done[p.id])out.push([s.date,dn,s.week,nm,"done"])}
-      else{const t=fmtSets(p.log,s.log&&s.log[p.id]);if(t)out.push([s.date,dn,s.week,nm,t])}}));
-    if(s.note)out.push([s.date,dn,s.week,"Notes",s.note]);});
-  return out;
-}
-let cloudBusy=false;
-async function cloudBackup(){
-  const c=cloudCfg();if(!c||cloudBusy)return false;cloudBusy=true;const t=Date.now();
-  try{
-    const r=await fetch(cloudUrl(c),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({key:c.k,sessions:sessions.length,last:sessions[0]?sessions[0].date:"",data:backupText(),rows:logRows()})});
-    const j=await r.json();if(!j||j.ok!==true)throw new Error("refused");
-    localStorage.setItem(LS+".lastCloud",String(t));return true;
-  }catch(e){return false}finally{cloudBusy=false}
-}
-async function cloudRestore(){
-  const c=cloudCfg();if(!c)return;bkMsg("Getting the latest backup…");
-  try{const r=await fetch(cloudUrl(c)+"?key="+encodeURIComponent(c.k));const j=await r.json();
-    if(j&&j.ok===true&&typeof j.data==="string")restore(j.data);else bkMsg(j&&j.error==="no backups yet"?"No backups in the Sheet yet.":"Couldn't get the backup.");}
-  catch(e){bkMsg("Couldn't reach Google. Check the connection and try again.")}
-}
+/* ---------- start ---------- */
+if(!location.hash&&storageOK&&startDate()){const t=todayStr(),d=DAYS.find(x=>x.dow===parseD(t).getDay()),s=d&&store["sessions/"+d.id+"-"+t];if(d&&!(s&&s.finished))history.replaceState(null,"","#day-"+d.id)}
+render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if(cloudCfg()){if(lsGet(LS+".cursor")===null&&Object.keys(store).length)markDirty(Object.keys(store));syncNow("sync")}
 
-async function init(){
-  render();
-  db=makeLocalDb();
-  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-  if(!db){dbState="none";render();return}
-  dbState="ok";
-  const slow=setTimeout(()=>{if(!loaded){dbState="slow";render()}},10000);
-  db.collection("sessions").orderBy("date","desc").limit(500).onSnapshot(snap=>{
-    sessions=snap.docs.filter(d=>d.exists).map(d=>{const v=d.data()||{};return {id:d.id,day:String(v.day||""),date:String(v.date||""),week:+v.week||1,log:v.log&&typeof v.log==="object"?v.log:{},done:v.done&&typeof v.done==="object"?v.done:{},note:typeof v.note==="string"?v.note:"",finished:!!v.finished,updatedAt:+v.updatedAt||0}}).filter(s=>DAYM[s.day]&&okDate(s.date));
-    const first=!loaded&&!snap.metadata.fromCache;
-    if(first){loaded=true;clearTimeout(slow);if(dbState==="slow")dbState="ok"}
-    if(first&&!dirty){if(route==="day"&&cur)openDay(cur.day,cur.date);else render()}else onSessions();
-  },err=>{clearTimeout(slow);dbState="slow";render()});
-  db.doc("settings/program").onSnapshot(s=>{const v=s.exists?s.data():null;if(!s.metadata.fromCache)progLoaded=true;const sd=v&&okDate(v.startDate)?v.startDate:"";if(sd!==startDate){startDate=sd;if(route==="day")renderBand();else render()}},()=>{});
-  db.doc("settings/tests").onSnapshot(s=>{if(!s.metadata.fromCache)testsLoaded=true;const v=s.exists&&s.data().v;if(v&&typeof v==="object"&&!(document.activeElement&&document.activeElement.dataset.t)){tests={};for(const[k]of TESTS)if(Array.isArray(v[k]))tests[k]=v[k].map(x=>String(x??""));}if(route==="history"&&!(document.activeElement&&document.activeElement.dataset.t))renderHistory()},()=>{});
-}
-init();
-setTimeout(()=>{if(cloudCfg()&&latestChange()>lastCloud())cloudBackup().then(ok=>{if(ok&&route==="train")renderHome()})},1500);
 }
 </script>
 </body>
