@@ -219,7 +219,10 @@ label.exn+textarea{margin-top:8px}
 </style>
 <div class="timer" id="timer" hidden role="timer"><div class="tb" id="tbar"></div><div class="in"><b id="tleft">0:00</b><span id="tlabel">Rest</span><button id="tplus">+30s</button><button id="tskip">Skip</button></div></div>
 <script>
-{
+addEventListener("error",function(e){try{var v=document.getElementById("view");if(!v)return;var m=String(e.message||"error").replace(/[<>&]/g,"");v.insertAdjacentHTML("afterbegin",'<p class="note warn" style="white-space:pre-wrap"><b>App error</b> (please screenshot this): '+m+' · line '+(e.lineno||"?")+'</p>')}catch(x){}});
+</script>
+<script>
+(function(){"use strict";
 /* ---------- Program data ---------- */
 const LIB=[
 ["pogo","Pogo hops","Plyo","Small, quick hops off the balls of the feet with stiff ankles and knees nearly straight. Minimal time on the ground.","pogo hops plyometric"],
@@ -968,7 +971,7 @@ render();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 if(cloudCfg()){if(lsGet(LS+".cursor")===null&&Object.keys(store).length)markDirty(Object.keys(store));syncNow("sync")}
 
-}
+})();
 </script>
 </body>
 </html>
